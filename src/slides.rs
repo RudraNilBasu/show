@@ -6,12 +6,12 @@ struct SlideText
 
 struct SlideShow
 {
-    slides: [SlideText; 2],
+    slides: Vec<SlideText>,
 }
 
 static DefaultSlide: SlideText = SlideText {
-    background: [0.0, 0.5, 0.5, 1.0],
-    text: "Hello ?????",
+    background: [0.0, 0.0, 0.0, 1.0],
+    text: "You have reached the bounds",
 };
 
 static current_slide_index :usize = 1;

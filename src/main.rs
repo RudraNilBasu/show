@@ -2,6 +2,8 @@ use ggez::*;
 use cgmath;
 
 use cgmath::Point2;
+use ggez::input::keyboard::KeyCode;
+use ggez::input::keyboard::KeyMods;
 
 // TODO: @Cleanup: using modules is probably a better solution,
 // but it works for now, picked it up from this answer:
@@ -13,6 +15,7 @@ include!("slides.rs");
 
 struct State
 {
+    slide_index: usize,
     slideshow: Vec<SlideText>,
     dt: std::time::Duration,
 }
@@ -26,21 +29,51 @@ impl ggez::event::EventHandler for State {
     }
     fn draw(&mut self, ctx: &mut Context) -> GameResult<()> {
         // let current_slide = &Slides.slides[current_slide_index];
-        assert!((0..self.slideshow.len()).contains(&current_slide_index));
-        let current_slide = &self.slideshow[current_slide_index];
+        assert!((0..self.slideshow.len()).contains(&self.slide_index));
+        let current_slide = &self.slideshow[self.slide_index];
         // let current_slide = &DefaultSlide;
         ggez::graphics::clear(ctx, [current_slide.background[0], current_slide.background[1], current_slide.background[2], current_slide.background[3]].into());
 
         // TODO: Use this for text rendering:
         // https://github.com/ggez/ggez/blob/master/examples/text.rs
         let text = current_slide.text;
-        println!("{} dt = {}ns", text, self.dt.subsec_nanos());
+        // println!("{} dt = {}ns", text, self.dt.subsec_nanos());
         let display_text = ggez::graphics::Text::new(format!("{}", text));
         ggez::graphics::draw(ctx, &display_text, (cgmath::Point2::new(400.0, 400.0), graphics::WHITE),)?;
 
         graphics::present(ctx)?;
         timer::yield_now();
         Ok(())
+    }
+
+    fn key_down_event(
+        &mut self,
+        _ctx: &mut Context,
+        _keycode: KeyCode,
+        _keymods: KeyMods,
+        _repeat: bool
+    )
+    {
+        if _keycode == KeyCode::Left {
+            if self.slide_index > 0 {
+                println!("prev slide");
+                self.slide_index -= 1;
+            } else {
+                println!("Can't move to prev slide; limit reached");
+            }
+        }
+        if _keycode == KeyCode::Right {
+            if self.slide_index < (self.slideshow.len() - 1) {
+                println!("next slide");
+                self.slide_index += 1;
+            } else {
+                println!("Can't move to next slide; limit reached");
+            }
+        }
+        if _keycode == KeyCode::Escape {
+            println!("Bye :)");
+            event::quit(_ctx);
+        }
     }
     // TODO: There are other stuff in this we can implement later: ex: mouse_button_up_event
     // TODO: Oscillate between full-screen and non-fullscreen mode
@@ -56,7 +89,7 @@ fn main() {
     // let mut window_mode = ggez::conf::WindowMode::default();
     // window_mode.fullscreen_type = ggez::conf::FullscreenType::True;
     */
-    let state = &mut State { slideshow: init_slideshow(), dt: std::time::Duration::new(0, 0) };
+    let state = &mut State { slide_index: 0, slideshow: init_slideshow(), dt: std::time::Duration::new(0, 0) };
 
     /*
     // NOTE: As of now, it is marked as mut only to change the window_setup, if
