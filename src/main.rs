@@ -3,51 +3,17 @@ use cgmath;
 
 use cgmath::Point2;
 
-// Slideshow related structs
-struct SlideText
-{
-    background: [f32; 4],
-    // text: String,
-    text: &'static str,
-}
+// TODO: @Cleanup: using modules is probably a better solution,
+// but it works for now, picked it up from this answer:
+// https://stackoverflow.com/a/35158265
+include!("slides.rs");
 
-struct SlideShow
-{
-    slides: [SlideText; 2],
-}
-
-// static SlideA: SlideText = SlideText {
-    // background: [0.0, 0.5, 0.5, 1.0],
-    // text: "Hello Sailor?????",
-// };
-
-static Slides: SlideShow = SlideShow {
-    slides: [
-        SlideText{
-            background: [0.0, 0.5, 0.5, 1.0],
-            text: "Hello Sailor?????",
-        },
-        SlideText{
-            background: [0.5, 0.5, 0.0, 1.0],
-            text: "There are 69,105 leaves in the pile",
-        },
-    ]
-};
-
-static current_slide_index :usize = 0;
-// static SlideShow: SlideShow = SlideShow {
-    // slides: [SlideA],
-// };
-
-// fn init_slideshow()
-// {
-    // let boxed_ss: Box<SlideText> = Box::new(SlideText {background: [0.0, 0.5, 0.5, 1.0], text: "LOL SAILOR"});
-// }
-
-// end of slideshow related structs
+// use slides::Vec2;
+// mod slides;
 
 struct State
 {
+    slideshow: Vec<SlideText>,
     dt: std::time::Duration,
 }
 
@@ -59,7 +25,10 @@ impl ggez::event::EventHandler for State {
         Ok(())
     }
     fn draw(&mut self, ctx: &mut Context) -> GameResult<()> {
-        let current_slide = &Slides.slides[current_slide_index];
+        // let current_slide = &Slides.slides[current_slide_index];
+        assert!((0..self.slideshow.len()).contains(&current_slide_index));
+        let current_slide = &self.slideshow[current_slide_index];
+        // let current_slide = &DefaultSlide;
         ggez::graphics::clear(ctx, [current_slide.background[0], current_slide.background[1], current_slide.background[2], current_slide.background[3]].into());
 
         // TODO: Use this for text rendering:
@@ -87,7 +56,7 @@ fn main() {
     // let mut window_mode = ggez::conf::WindowMode::default();
     // window_mode.fullscreen_type = ggez::conf::FullscreenType::True;
     */
-    let state = &mut State { dt: std::time::Duration::new(0, 0) };
+    let state = &mut State { slideshow: init_slideshow(), dt: std::time::Duration::new(0, 0) };
 
     /*
     // NOTE: As of now, it is marked as mut only to change the window_setup, if
