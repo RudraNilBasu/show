@@ -1,43 +1,63 @@
 struct SlideText
 {
-    background: [f32; 4],
     text: &'static str,
     text_color: [f32; 4], // TODO(@rudra): Set default value for this
 }
 
-struct SlideShow
+struct Slide
 {
-    slides: Vec<SlideText>,
+    background: [f32; 4], // TODO(@rudra): Set default value for this
+    texts: Vec<SlideText>,
 }
 
+struct SlideShow
+{
+    slides: Vec<Slide>,
+}
+
+/*
 static DefaultSlide: SlideText = SlideText {
     background: [0.0, 0.0, 0.0, 1.0],
     text: "You have reached the bounds",
     text_color: [0.0, 0.0, 1.0, 1.0],
 };
+*/
 
 static current_slide_index :usize = 1;
 
-fn init_slideshow() -> Vec<SlideText>
+fn init_slideshow() -> Vec<Slide>
 {
     let mut vec_slides = Vec::new();
-    let a = SlideText {
+
+    let mut a = Slide {
         background: [0.0, 0.5, 0.5, 1.0],
+        texts: Vec::new(),
+    };
+    let a_text = SlideText {
         text: "Hello Sailor?????",
         text_color: [1.0, 0.0, 1.0, 1.0]
     };
+    a.texts.push(a_text);
 
-    let b = SlideText {
+    let mut b = Slide {
         background: [0.5, 0.5, 0.0, 1.0],
+        texts: Vec::new(),
+    };
+    let b_text = SlideText {
         text: "There are 69,105 leaves in the pile",
         text_color: [0.0, 0.0, 0.0, 1.0]
     };
+    b.texts.push(b_text);
 
-    let c = SlideText {
-        background: [0.0, 0.7, 0.2, 1.0],
+    let mut c = Slide {
+        background: [0.5, 0.5, 0.0, 1.0],
+        texts: Vec::new(),
+    };
+    let c_text = SlideText {
         text: "That's it",
         text_color: [0.0, 0.0, 1.0, 1.0]
     };
+    c.texts.push(c_text);
 
     vec_slides.push(a);
     vec_slides.push(b);

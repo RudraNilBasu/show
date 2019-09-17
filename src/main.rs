@@ -16,7 +16,7 @@ include!("slides.rs");
 struct State
 {
     slide_index: usize,
-    slideshow: Vec<SlideText>,
+    slideshow: Vec<Slide>,
     dt: std::time::Duration,
 }
 
@@ -39,8 +39,8 @@ impl ggez::event::EventHandler for State {
 
         // TODO: Use this for text rendering:
         // https://github.com/ggez/ggez/blob/master/examples/text.rs
-        let text = current_slide.text;
-        let text_color = current_slide.text_color;
+        let text = current_slide.texts[0].text;
+        let text_color = current_slide.texts[0].text_color;
         // println!("{} dt = {}ns", text, self.dt.subsec_nanos());
         // let display_text = ggez::graphics::Text::new(format!("{}", text));
         let display_text = ggez::graphics::Text::new(
