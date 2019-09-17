@@ -27,19 +27,33 @@ impl ggez::event::EventHandler for State {
         self.dt = timer::delta(ctx);
         Ok(())
     }
+
     fn draw(&mut self, ctx: &mut Context) -> GameResult<()> {
         // let current_slide = &Slides.slides[current_slide_index];
         assert!((0..self.slideshow.len()).contains(&self.slide_index));
         let current_slide = &self.slideshow[self.slide_index];
         // let current_slide = &DefaultSlide;
-        ggez::graphics::clear(ctx, [current_slide.background[0], current_slide.background[1], current_slide.background[2], current_slide.background[3]].into());
+        ggez::graphics::clear(ctx, [current_slide.background[0],
+                              current_slide.background[1], current_slide.background[2],
+                              current_slide.background[3]].into());
 
         // TODO: Use this for text rendering:
         // https://github.com/ggez/ggez/blob/master/examples/text.rs
         let text = current_slide.text;
+        let text_color = current_slide.text_color;
         // println!("{} dt = {}ns", text, self.dt.subsec_nanos());
-        let display_text = ggez::graphics::Text::new(format!("{}", text));
-        ggez::graphics::draw(ctx, &display_text, (cgmath::Point2::new(400.0, 400.0), graphics::WHITE),)?;
+        // let display_text = ggez::graphics::Text::new(format!("{}", text));
+        let display_text = ggez::graphics::Text::new(
+            ggez::graphics::TextFragment {
+                text: text.to_string(),
+                color: Some(ggez::graphics::Color::new(
+                        text_color[0], text_color[1], text_color[2], text_color[3])
+                    ),
+                font: Some(ggez::graphics::Font::default()),
+                scale: Some(ggez::graphics::Scale::uniform(30.0)),
+            }
+            );
+        ggez::graphics::draw(ctx, &display_text, (cgmath::Point2::new(400.0, 400.0), graphics::BLACK),)?;
 
         graphics::present(ctx)?;
         timer::yield_now();
