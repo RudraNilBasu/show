@@ -2,6 +2,8 @@ struct SlideText
 {
     text: &'static str,
     text_color: [f32; 4], // TODO(@rudra): Set default value for this
+    x_coordinate: f32,
+    y_coordinate: f32,
 }
 
 struct Slide
@@ -35,7 +37,9 @@ fn init_slideshow() -> Vec<Slide>
     };
     let a_text = SlideText {
         text: "Hello Sailor?????",
-        text_color: [1.0, 0.0, 1.0, 1.0]
+        text_color: [1.0, 0.0, 1.0, 1.0],
+        x_coordinate: 200.0,
+        y_coordinate: 200.0,
     };
     a.texts.push(a_text);
 
@@ -44,10 +48,19 @@ fn init_slideshow() -> Vec<Slide>
         texts: Vec::new(),
     };
     let b_text = SlideText {
-        text: "There are 69,105 leaves in the pile",
-        text_color: [0.0, 0.0, 0.0, 1.0]
+        text: "There are 69,105 leaves",
+        text_color: [0.0, 0.0, 0.0, 1.0],
+        x_coordinate: 200.0,
+        y_coordinate: 200.0,
+    };
+    let b_text_2 = SlideText {
+        text: "in the pile",
+        text_color: [0.0, 0.0, 0.0, 1.0],
+        x_coordinate: 200.0,
+        y_coordinate: 400.0,
     };
     b.texts.push(b_text);
+    b.texts.push(b_text_2);
 
     let mut c = Slide {
         background: [0.5, 0.5, 0.0, 1.0],
@@ -55,7 +68,9 @@ fn init_slideshow() -> Vec<Slide>
     };
     let c_text = SlideText {
         text: "That's it",
-        text_color: [0.0, 0.0, 1.0, 1.0]
+        text_color: [0.0, 0.0, 1.0, 1.0],
+        x_coordinate: 200.0,
+        y_coordinate: 200.0,
     };
     c.texts.push(c_text);
 

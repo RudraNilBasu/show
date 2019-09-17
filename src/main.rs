@@ -39,21 +39,30 @@ impl ggez::event::EventHandler for State {
 
         // TODO: Use this for text rendering:
         // https://github.com/ggez/ggez/blob/master/examples/text.rs
-        let text = current_slide.texts[0].text;
-        let text_color = current_slide.texts[0].text_color;
+
+        for slide_text in &current_slide.texts {
+            let text = slide_text.text;
+            let text_color = slide_text.text_color;
+            // let display_text = ggez::graphics::Text::new(format!("{}", text));
+            let display_text = ggez::graphics::Text::new(
+                ggez::graphics::TextFragment {
+                    text: text.to_string(),
+                    color: Some(ggez::graphics::Color::new(
+                            text_color[0], text_color[1], text_color[2], text_color[3])
+                               ),
+                               font: Some(ggez::graphics::Font::default()),
+                               scale: Some(ggez::graphics::Scale::uniform(30.0)),
+                }
+                );
+            // display_text.set_bounds(cgmath::Point2::new(100.0, 100.0), ggez::graphics::Align::Left);
+            ggez::graphics::draw(ctx, &display_text,
+                                 (cgmath::Point2::new(slide_text.x_coordinate, slide_text.y_coordinate),
+                                 graphics::BLACK),)?;
+        }
+
+        /*
         // println!("{} dt = {}ns", text, self.dt.subsec_nanos());
-        // let display_text = ggez::graphics::Text::new(format!("{}", text));
-        let display_text = ggez::graphics::Text::new(
-            ggez::graphics::TextFragment {
-                text: text.to_string(),
-                color: Some(ggez::graphics::Color::new(
-                        text_color[0], text_color[1], text_color[2], text_color[3])
-                    ),
-                font: Some(ggez::graphics::Font::default()),
-                scale: Some(ggez::graphics::Scale::uniform(30.0)),
-            }
-            );
-        ggez::graphics::draw(ctx, &display_text, (cgmath::Point2::new(400.0, 400.0), graphics::BLACK),)?;
+        */
 
         graphics::present(ctx)?;
         timer::yield_now();
