@@ -21,6 +21,7 @@ struct State
     slide_index: usize,
     slideshow: Vec<Slide>,
     dt: std::time::Duration,
+    is_fullscreen: bool,
 }
 
 impl ggez::event::EventHandler for State {
@@ -28,6 +29,7 @@ impl ggez::event::EventHandler for State {
         // This is were a game's physics logic takes place
         // load the slideshow details here in a variable
         self.dt = timer::delta(ctx);
+        // ggez::graphics::set_fullscreen(ctx, conf::FullscreenType::Windowed)?;
         Ok(())
     }
 
@@ -60,7 +62,6 @@ impl ggez::event::EventHandler for State {
             // display_text.set_bounds(cgmath::Point2::new(100.0, 100.0), ggez::graphics::Align::Left);
             let txt_pos_x = ((WINDOW_X - display_text.width(ctx) as f32) / 2.0) + slide_text.x_coordinate;
             let txt_pos_y = ((WINDOW_Y - display_text.height(ctx) as f32) / 2.0) + slide_text.y_coordinate;
-            println!("{}", display_text.width(ctx));
             ggez::graphics::draw(ctx, &display_text,
                                  (cgmath::Point2::new(txt_pos_x, txt_pos_y),
                                  graphics::BLACK),)?;
@@ -99,6 +100,19 @@ impl ggez::event::EventHandler for State {
                 println!("Can't move to next slide; limit reached");
             }
         }
+        if _keycode == KeyCode::F {
+            let fullscreen_type = if self.is_fullscreen {
+                println!("setting desktop\n");
+                conf::FullscreenType::Desktop
+            } else {
+                println!("setting windowed\n");
+                conf::FullscreenType::Windowed
+            };
+            ggez::graphics::set_fullscreen(_ctx, fullscreen_type);
+            self.is_fullscreen = !self.is_fullscreen;
+
+            // ggez::graphics::set_fullscreen(_ctx, conf::FullscreenType::Desktop);
+        }
         if _keycode == KeyCode::Escape {
             println!("Bye :)");
             event::quit(_ctx);
@@ -118,7 +132,7 @@ fn main() {
     // let mut window_mode = ggez::conf::WindowMode::default();
     // window_mode.fullscreen_type = ggez::conf::FullscreenType::True;
     */
-    let state = &mut State { slide_index: 0, slideshow: init_slideshow(), dt: std::time::Duration::new(0, 0) };
+    let state = &mut State { slide_index: 0, slideshow: init_slideshow(), dt: std::time::Duration::new(0, 0), is_fullscreen: false };
 
     /*
     // NOTE: As of now, it is marked as mut only to change the window_setup, if
