@@ -38,8 +38,8 @@ fn init_slideshow() -> Vec<Slide>
     let a_text = SlideText {
         text: "Hello Sailor?????",
         text_color: [1.0, 0.0, 1.0, 1.0],
-        x_coordinate: 200.0,
-        y_coordinate: 200.0,
+        x_coordinate: 0.0,
+        y_coordinate: 0.0,
     };
     a.texts.push(a_text);
 
@@ -50,14 +50,14 @@ fn init_slideshow() -> Vec<Slide>
     let b_text = SlideText {
         text: "There are 69,105 leaves",
         text_color: [0.0, 0.0, 0.0, 1.0],
-        x_coordinate: 200.0,
-        y_coordinate: 200.0,
+        x_coordinate: 0.0,
+        y_coordinate: 0.0,
     };
     let b_text_2 = SlideText {
         text: "in the pile",
         text_color: [0.0, 0.0, 0.0, 1.0],
-        x_coordinate: 200.0,
-        y_coordinate: 400.0,
+        x_coordinate: 0.0,
+        y_coordinate: 50.0,
     };
     b.texts.push(b_text);
     b.texts.push(b_text_2);
@@ -69,8 +69,8 @@ fn init_slideshow() -> Vec<Slide>
     let c_text = SlideText {
         text: "That's it",
         text_color: [0.0, 0.0, 1.0, 1.0],
-        x_coordinate: 200.0,
-        y_coordinate: 200.0,
+        x_coordinate: 0.0,
+        y_coordinate: 0.0,
     };
     c.texts.push(c_text);
 
