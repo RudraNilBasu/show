@@ -127,6 +127,6 @@ fn main() {
     */
     let (ref mut ctx, ref mut event_loop) = ContextBuilder::new("show", "Rudra Nil Basu")
         .window_setup(ggez::conf::WindowSetup::default().title("Untitled :: Show"))
-        .window_mode(ggez::conf::WindowMode::default().dimensions(WINDOW_X, WINDOW_Y).resizable(true)).build().unwrap();
+        .window_mode(ggez::conf::WindowMode::default().dimensions(WINDOW_X, WINDOW_Y).resizable(false)).build().unwrap();
     event::run(ctx, event_loop, state);
 }
