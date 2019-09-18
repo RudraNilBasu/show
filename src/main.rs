@@ -13,6 +13,9 @@ include!("slides.rs");
 // use slides::Vec2;
 // mod slides;
 
+static WINDOW_X :f32 = 640.0;
+static WINDOW_Y :f32= 480.0;
+
 struct State
 {
     slide_index: usize,
@@ -124,6 +127,6 @@ fn main() {
     */
     let (ref mut ctx, ref mut event_loop) = ContextBuilder::new("show", "Rudra Nil Basu")
         .window_setup(ggez::conf::WindowSetup::default().title("Untitled :: Show"))
-        .window_mode(ggez::conf::WindowMode::default().dimensions(640.0, 480.0).resizable(true)).build().unwrap();
+        .window_mode(ggez::conf::WindowMode::default().dimensions(WINDOW_X, WINDOW_Y).resizable(true)).build().unwrap();
     event::run(ctx, event_loop, state);
 }
