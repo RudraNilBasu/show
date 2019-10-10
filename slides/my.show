@@ -1,0 +1,38 @@
+https://youtu.be/H-QUTUyje1k?t=1209
+[1]                    # Version number; do not delete!
+
+
+
+: define_style  title  WhateverFontName   37   color .5 .03 .06 1
+
+# ----------------------------------------------------------
+: slide
+: background .5 .03 .06 1
+
+: text centered .5 style title "Hello Sailor!"
+
+# ----------------------------------------------------------
+: slide
+: background .03 .5 .06 1
+: text_color 0 0 0 1
+
+: y .5
+There are 69,105 leaves in the pile
+
+# ----------------------------------------------------------
+: slide
+: background .03 .5 .06 1
+: text_color 1 1 0 1
+
+: y .4
+Unfortunately, there's a radio
+: y .6
+connected to my brain
+
+# ----------------------------------------------------------
+: slide
+: background .4 .03 .5 1
+: text_color 1 1 0 1
+
+: y .5
+That's it
