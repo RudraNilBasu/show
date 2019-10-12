@@ -132,7 +132,10 @@ fn main() {
     // let mut window_mode = ggez::conf::WindowMode::default();
     // window_mode.fullscreen_type = ggez::conf::FullscreenType::True;
     */
-    let state = &mut State { slide_index: 0, slideshow: init_slideshow(), dt: std::time::Duration::new(0, 0), is_fullscreen: false };
+    let state = &mut State {
+        slide_index: 0, slideshow: init_slideshow(),
+        dt: std::time::Duration::new(0, 0), is_fullscreen: false
+    };
 
     /*
     // NOTE: As of now, it is marked as mut only to change the window_setup, if
