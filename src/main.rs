@@ -19,7 +19,7 @@ static WINDOW_Y :f32= 480.0;
 struct State
 {
     slide_index: usize,
-    slideshow: Vec<Slide>,
+    slideshow: SlideShow,
     dt: std::time::Duration,
     is_fullscreen: bool,
 }
@@ -35,8 +35,8 @@ impl ggez::event::EventHandler for State {
 
     fn draw(&mut self, ctx: &mut Context) -> GameResult<()> {
         // let current_slide = &Slides.slides[current_slide_index];
-        assert!((0..self.slideshow.len()).contains(&self.slide_index));
-        let current_slide = &self.slideshow[self.slide_index];
+        assert!((0..self.slideshow.slides.len()).contains(&self.slide_index));
+        let current_slide = &self.slideshow.slides[self.slide_index];
         // let current_slide = &DefaultSlide;
         ggez::graphics::clear(ctx, [current_slide.background[0],
                               current_slide.background[1], current_slide.background[2],
@@ -93,7 +93,7 @@ impl ggez::event::EventHandler for State {
             }
         }
         if _keycode == KeyCode::Right {
-            if self.slide_index < (self.slideshow.len() - 1) {
+            if self.slide_index < (self.slideshow.slides.len() - 1) {
                 println!("next slide");
                 self.slide_index += 1;
             } else {

@@ -27,7 +27,16 @@ static DefaultSlide: SlideText = SlideText {
 
 static current_slide_index :usize = 1;
 
-fn init_slideshow() -> Vec<Slide>
+fn load_slideshow(full_path: String) -> SlideShow
+{
+    let vec_slides = Vec::new();
+    let x = SlideShow {
+        slides: vec_slides,
+    };
+    return x;
+}
+
+fn init_slideshow() -> SlideShow
 {
     let mut vec_slides = Vec::new();
 
@@ -78,5 +87,11 @@ fn init_slideshow() -> Vec<Slide>
     vec_slides.push(b);
     vec_slides.push(c);
 
-    return vec_slides;
+    let slide_show = SlideShow {
+        slides: vec_slides,
+    };
+
+    // vec_slides = load_slideshow("data/shows/my.show");
+
+    return slide_show;
 }
