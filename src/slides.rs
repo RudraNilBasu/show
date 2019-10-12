@@ -1,12 +1,6 @@
-// use std::io::{self, prelude::*, BufReader};
-// use std::error::Error;
-// use std::io::prelude::*;
-// use std::fs::File;
-// use std::path::Path;
 use std::io::prelude::*;
 use std::io::BufReader;
 use std::fs::File;
-
 
 struct SlideText
 {
@@ -37,7 +31,10 @@ static DefaultSlide: SlideText = SlideText {
 
 static current_slide_index :usize = 1;
 
-fn test(full_path: String) -> std::io::Result<()> {
+fn test(full_path: String, slide_show: &mut SlideShow) -> std::io::Result<()> {
+    let mut vec_slides = Vec::new();
+    let mut slide_index: usize = 0;
+
     let f = File::open(full_path)?;
     let mut reader = BufReader::new(f);
     for line in reader.lines() {
@@ -53,44 +50,51 @@ fn test(full_path: String) -> std::io::Result<()> {
                 for word in command.split_whitespace() {
                     cmd_list.push(word.to_string());
                 }
-                println!("command: {}", cmd_list[1]);
+                // println!("command: {}", cmd_list[1]);
+                if cmd_list[1] == "slide" {
+                    let mut slide = Slide {
+                        background: [0.0, 0.0, 0.0, 1.0],
+                        texts: Vec::new(),
+                    };
+                    slide_index = slide_index + 1;
+                    vec_slides.push(slide);
+                }
+                else if cmd_list[1] == "background" {
+                    vec_slides[slide_index - 1].background = [cmd_list[2].parse().unwrap(), cmd_list[3].parse().unwrap(), cmd_list[4].parse().unwrap(), cmd_list[5].parse().unwrap()];
+                }
+            }
+            else
+            {
+                // println!("text is {}", command);
             }
         }
     }
+
+    // let a_text = SlideText {
+        // text: "Hello Sailor?????",
+        // text_color: [1.0, 0.0, 1.0, 1.0],
+        // x_coordinate: 0.0,
+        // y_coordinate: 0.0,
+    // };
+    // a.texts.push(a_text);
+    // vec_slides.push(a);
+    slide_show.slides = vec_slides;
+    // println!("size: {}", slide_show.slides.len());
 
     Ok(())
 }
 
 fn load_slideshow(full_path: String) -> SlideShow
 {
-    test(full_path);
-    // for line in reader.lines() {
-        // println!("{}", line);
-    // }
-
-    /*
-    let path = Path::new(&full_path);
-    let display = path.display();
-    let mut file = match File::open(&path) {
-        // describes the error
-        Err(why) => panic!("couldn't open {}: {}", display,
-                           why.description()),
-        Ok(file) => file,
-    };
-
-    let mut s = String::new();
-    match file.read_to_string(&mut s) {
-        Err(why) => panic!("couldn't read {}: {}", display,
-                           why.description()),
-        Ok(_) => print!("{} contains:\n{}", display, s),
-    }
-    */
-
     // just to make sure things compile
-    let vec_slides = Vec::new();
-    let x = SlideShow {
+    let mut vec_slides = Vec::new();
+    let mut x = SlideShow {
         slides: vec_slides,
     };
+
+    test(full_path, &mut x);
+    println!("BG: {}", x.slides[0].background[1]);
+
     return x;
 }
 
