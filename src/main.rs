@@ -60,8 +60,8 @@ impl ggez::event::EventHandler for State {
                 }
                 );
             // display_text.set_bounds(cgmath::Point2::new(100.0, 100.0), ggez::graphics::Align::Left);
-            let txt_pos_x = ((WINDOW_X - display_text.width(ctx) as f32) / 2.0) + slide_text.x_coordinate;
-            let txt_pos_y = ((WINDOW_Y - display_text.height(ctx) as f32) / 2.0) + slide_text.y_coordinate;
+            // let txt_pos_x = ((WINDOW_X - display_text.width(ctx) as f32) / 2.0) + slide_text.x_coordinate;
+            // let txt_pos_y = ((WINDOW_Y - display_text.height(ctx) as f32) / 2.0) + slide_text.y_coordinate;
             let txt_pos_x = ((WINDOW_X * slide_text.x_coordinate) - (display_text.width(ctx) as f32 / 2.0) as f32);
             let txt_pos_y = ((WINDOW_Y * slide_text.y_coordinate) - (display_text.height(ctx) as f32 / 2.0) as f32);
             ggez::graphics::draw(ctx, &display_text,
