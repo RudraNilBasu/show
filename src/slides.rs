@@ -4,7 +4,8 @@ use std::fs::File;
 
 struct SlideText
 {
-    text: &'static str,
+    text: std::string::String,
+    // text: &'static str,
     text_color: [f32; 4], // TODO(@rudra): Set default value for this
     x_coordinate: f32,
     y_coordinate: f32,
@@ -43,29 +44,66 @@ fn test(full_path: String, slide_show: &mut SlideShow) -> std::io::Result<()> {
             command = format!("{} {} ", command, word);
         }
         command = command.trim().to_string();
-        if !command.is_empty() {
-            if command.starts_with(':') {
+        if !command.is_empty()
+        {
+            if command.starts_with(':')
+            {
                 // this is a command
                 let mut cmd_list = Vec::new();
                 for word in command.split_whitespace() {
                     cmd_list.push(word.to_string());
                 }
                 // println!("command: {}", cmd_list[1]);
-                if cmd_list[1] == "slide" {
+                if cmd_list[1] == "slide"
+                {
                     let mut slide = Slide {
                         background: [0.0, 0.0, 0.0, 1.0],
                         texts: Vec::new(),
                     };
                     slide_index = slide_index + 1;
                     vec_slides.push(slide);
+
+                    let slide_text = SlideText {
+                        text: "somestring".to_string(),
+                        text_color: [1.0, 1.0, 1.0, 1.0],
+                        x_coordinate: 0.0,
+                        y_coordinate: 0.0,
+                    };
+                    vec_slides[slide_index - 1].texts.push(slide_text);
                 }
-                else if cmd_list[1] == "background" {
-                    vec_slides[slide_index - 1].background = [cmd_list[2].parse().unwrap(), cmd_list[3].parse().unwrap(), cmd_list[4].parse().unwrap(), cmd_list[5].parse().unwrap()];
+                else if cmd_list[1] == "background"
+                {
+                    vec_slides[slide_index - 1].background = [
+                        cmd_list[2].parse().unwrap(), cmd_list[3].parse().unwrap(),
+                        cmd_list[4].parse().unwrap(), cmd_list[5].parse().unwrap()
+                    ];
+                }
+                else if cmd_list[1] == "text_color"
+                {
+                    vec_slides[slide_index - 1].texts[0].text_color = [
+                        cmd_list[2].parse().unwrap(), cmd_list[3].parse().unwrap(),
+                        cmd_list[4].parse().unwrap(), cmd_list[5].parse().unwrap()
+                    ];
+                    println!("list: {} {} {} {}", cmd_list[2], cmd_list[3], cmd_list[4], cmd_list[5]);
+                }
+                else
+                {
+                    println!("Command not implemented: {}", cmd_list[1]);
                 }
             }
             else
             {
-                // println!("text is {}", command);
+                vec_slides[slide_index - 1].texts[0].text = format!("{}", &command); // TODO: not just the first
+                /*
+                let slide_text = SlideText {
+                    text: format!("{}", &command),
+                    // text: &command, // TODO: this
+                    text_color: [1.0, 1.0, 1.0, 1.0],
+                    x_coordinate: 0.0,
+                    y_coordinate: 0.0,
+                };
+                vec_slides[slide_index - 1].texts.push(slide_text);
+                */
             }
         }
     }
@@ -100,6 +138,9 @@ fn load_slideshow(full_path: String) -> SlideShow
 
 fn init_slideshow() -> SlideShow
 {
+    return load_slideshow("data/shows/test.show".to_string());
+
+    /*
     let mut vec_slides = Vec::new();
 
     let mut a = Slide {
@@ -153,7 +194,6 @@ fn init_slideshow() -> SlideShow
         slides: vec_slides,
     };
 
-    load_slideshow("data/shows/my.show".to_string());
-
     return slide_show;
+    */
 }

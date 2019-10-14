@@ -46,7 +46,7 @@ impl ggez::event::EventHandler for State {
         // https://github.com/ggez/ggez/blob/master/examples/text.rs
 
         for slide_text in &current_slide.texts {
-            let text = slide_text.text;
+            let text = &slide_text.text;
             let text_color = slide_text.text_color;
             // let display_text = ggez::graphics::Text::new(format!("{}", text));
             let display_text = ggez::graphics::Text::new(
