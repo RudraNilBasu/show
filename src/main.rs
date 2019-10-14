@@ -38,9 +38,9 @@ impl ggez::event::EventHandler for State {
         assert!((0..self.slideshow.slides.len()).contains(&self.slide_index));
         let current_slide = &self.slideshow.slides[self.slide_index];
         // let current_slide = &DefaultSlide;
-        ggez::graphics::clear(ctx, [current_slide.background[0],
-                              current_slide.background[1], current_slide.background[2],
-                              current_slide.background[3]].into());
+        ggez::graphics::clear(ctx, [current_slide.background_color[0],
+                              current_slide.background_color[1], current_slide.background_color[2],
+                              current_slide.background_color[3]].into());
 
         // TODO: Use this for text rendering:
         // https://github.com/ggez/ggez/blob/master/examples/text.rs
@@ -62,6 +62,8 @@ impl ggez::event::EventHandler for State {
             // display_text.set_bounds(cgmath::Point2::new(100.0, 100.0), ggez::graphics::Align::Left);
             let txt_pos_x = ((WINDOW_X - display_text.width(ctx) as f32) / 2.0) + slide_text.x_coordinate;
             let txt_pos_y = ((WINDOW_Y - display_text.height(ctx) as f32) / 2.0) + slide_text.y_coordinate;
+            let txt_pos_x = ((WINDOW_X * slide_text.x_coordinate) - (display_text.width(ctx) as f32 / 2.0) as f32);
+            let txt_pos_y = ((WINDOW_Y * slide_text.y_coordinate) - (display_text.height(ctx) as f32 / 2.0) as f32);
             ggez::graphics::draw(ctx, &display_text,
                                  (cgmath::Point2::new(txt_pos_x, txt_pos_y),
                                  graphics::BLACK),)?;
