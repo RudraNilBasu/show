@@ -3,12 +3,12 @@
 
 
 # : define_style  title  WhateverFontName   37   color .5 .03 .06 1
+# : text centered .5 style title
 
 # ----------------------------------------------------------
 : slide
 : background .5 .03 .06 1
 
-: text centered .5 style title
 Hello Sailor!
 
 # ----------------------------------------------------------

@@ -3,13 +3,14 @@ https://youtu.be/H-QUTUyje1k?t=1209
 
 
 
-: define_style  title  WhateverFontName   37   color .5 .03 .06 1
+# : define_style  title  WhateverFontName   37   color .5 .03 .06 1
 
 # ----------------------------------------------------------
 : slide
 : background .5 .03 .06 1
 
-: text centered .5 style title "Hello Sailor!"
+: text centered .5 style title
+Hello Sailor!
 
 # ----------------------------------------------------------
 : slide
