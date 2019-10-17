@@ -91,7 +91,7 @@ fn read_color_alpha_optional(cmd_list: &mut Vec<String>) -> (bool, [f32; 4])
     ]);
 }
 
-fn test(full_path: String, slide_show: &mut SlideShow) -> std::io::Result<()> {
+fn read_from_file(full_path: String, slide_show: &mut SlideShow) -> std::io::Result<()> {
     let mut vec_slides = Vec::new();
     let mut slide_index: usize = 0;
     let mut current_text_state = init_slide_text();
@@ -158,15 +158,15 @@ fn test(full_path: String, slide_show: &mut SlideShow) -> std::io::Result<()> {
 
 fn load_slideshow(full_path: String) -> SlideShow
 {
-    // just to make sure things compile
+    // @Cleanup: just to make sure things compile
     let mut vec_slides = Vec::new();
-    let mut x = SlideShow {
+    let mut slide_show = SlideShow {
         slides: vec_slides,
     };
 
-    test(full_path, &mut x);
+    read_from_file(full_path, &mut slide_show);
 
-    return x;
+    return slide_show;
 }
 
 fn init_slideshow() -> SlideShow
