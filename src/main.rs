@@ -5,6 +5,10 @@ use cgmath::Point2;
 use ggez::input::keyboard::KeyCode;
 use ggez::input::keyboard::KeyMods;
 
+use std::time::{Duration, SystemTime};
+use std::fs;
+use std::cmp;
+
 // TODO: @Cleanup: using modules is probably a better solution,
 // but it works for now, picked it up from this answer:
 // https://stackoverflow.com/a/35158265
@@ -22,6 +26,7 @@ struct State
     slideshow: SlideShow,
     dt: std::time::Duration,
     is_fullscreen: bool,
+    last_load_time: std::time::SystemTime,
 }
 
 impl ggez::event::EventHandler for State {
@@ -34,7 +39,8 @@ impl ggez::event::EventHandler for State {
     }
 
     fn draw(&mut self, ctx: &mut Context) -> GameResult<()> {
-        // let current_slide = &Slides.slides[current_slide_index];
+        // NOTE: This should probably move to update()
+        self.slide_index = clamp_usize(self.slide_index, 0, self.slideshow.slides.len() - 1);
         assert!((0..self.slideshow.slides.len()).contains(&self.slide_index));
         let current_slide = &self.slideshow.slides[self.slide_index];
         // let current_slide = &DefaultSlide;
@@ -75,6 +81,23 @@ impl ggez::event::EventHandler for State {
 
         graphics::present(ctx)?;
         timer::yield_now();
+
+        let metadata = fs::metadata("data/shows/test.show")?;
+        if let Ok(modified_time) = metadata.modified()
+        {
+            let diff = self.last_load_time.duration_since(modified_time);
+            if !diff.is_ok()
+            {
+                self.slideshow = init_slideshow();
+                self.slide_index = clamp_usize(self.slide_index, 0, self.slideshow.slides.len());
+                self.last_load_time = modified_time;
+            }
+        }
+        else
+        {
+            // TODO: Logging
+            println!("ERROR: last_modified_time: Not supported on this platform");
+        }
         Ok(())
     }
 
@@ -136,13 +159,17 @@ fn main()
     */
     let state = &mut State {
         slide_index: 0, slideshow: init_slideshow(),
-        dt: std::time::Duration::new(0, 0), is_fullscreen: false
+        dt: std::time::Duration::new(0, 0), is_fullscreen: false,
+        last_load_time: SystemTime::now(),
     };
 
+    /*
+    // copied from jai
     for all_catalogs hotloader_register_catalog(it);
 
     hotloader_init();
     hotloader_register_callback(my_hotloader_callback);
+    */
 
     /*
     // NOTE: As of now, it is marked as mut only to change the window_setup, if
@@ -158,6 +185,7 @@ fn main()
     event::run(ctx, event_loop, state);
 }
 
+/*
 // use windows api to check if the file has changed
 fn my_hotloader_callback()
 {
@@ -171,4 +199,20 @@ fn my_hotloader_callback()
 
         the_slideshow = load_slideshow(full_name);
     }
+}
+*/
+
+fn clamp_usize(num: usize, min: usize, max: usize) -> usize
+{
+    if num < min
+    {
+        return min;
+    }
+
+    if num > max
+    {
+        return max;
+    }
+
+    return num;
 }
