@@ -91,7 +91,7 @@ fn read_color_alpha_optional(cmd_list: &mut Vec<String>) -> (bool, [f32; 4])
     ]);
 }
 
-fn read_from_file(full_path: String, slide_show: &mut SlideShow) -> std::io::Result<()> {
+fn load_slideshow_from_file(full_path: String, slide_show: &mut SlideShow) -> std::io::Result<()> {
     let mut vec_slides = Vec::new();
     let mut slide_index: usize = 0;
     let mut current_text_state = init_slide_text();
@@ -156,77 +156,14 @@ fn read_from_file(full_path: String, slide_show: &mut SlideShow) -> std::io::Res
     Ok(())
 }
 
-fn load_slideshow(full_path: String) -> SlideShow
+fn init_slideshow() -> SlideShow
 {
-    // @Cleanup: just to make sure things compile
     let mut vec_slides = Vec::new();
     let mut slide_show = SlideShow {
         slides: vec_slides,
     };
 
-    read_from_file(full_path, &mut slide_show);
+    load_slideshow_from_file("data/shows/test.show".to_string(), &mut slide_show);
 
     return slide_show;
-}
-
-fn init_slideshow() -> SlideShow
-{
-    return load_slideshow("data/shows/test.show".to_string());
-
-    /*
-    let mut vec_slides = Vec::new();
-
-    let mut a = Slide {
-        background: [0.0, 0.5, 0.5, 1.0],
-        texts: Vec::new(),
-    };
-    let a_text = SlideText {
-        text: "Hello Sailor?????",
-        text_color: [1.0, 0.0, 1.0, 1.0],
-        x_coordinate: 0.0,
-        y_coordinate: 0.0,
-    };
-    a.texts.push(a_text);
-
-    let mut b = Slide {
-        background: [0.5, 0.5, 0.0, 1.0],
-        texts: Vec::new(),
-    };
-    let b_text = SlideText {
-        text: "There are 69,105 leaves",
-        text_color: [0.0, 0.0, 0.0, 1.0],
-        x_coordinate: 0.0,
-        y_coordinate: 0.0,
-    };
-    let b_text_2 = SlideText {
-        text: "in the pile",
-        text_color: [0.0, 0.0, 0.0, 1.0],
-        x_coordinate: 0.0,
-        y_coordinate: 50.0,
-    };
-    b.texts.push(b_text);
-    b.texts.push(b_text_2);
-
-    let mut c = Slide {
-        background: [0.5, 0.5, 0.0, 1.0],
-        texts: Vec::new(),
-    };
-    let c_text = SlideText {
-        text: "That's it",
-        text_color: [0.0, 0.0, 1.0, 1.0],
-        x_coordinate: 0.0,
-        y_coordinate: 0.0,
-    };
-    c.texts.push(c_text);
-
-    vec_slides.push(a);
-    vec_slides.push(b);
-    vec_slides.push(c);
-
-    let slide_show = SlideShow {
-        slides: vec_slides,
-    };
-
-    return slide_show;
-    */
 }

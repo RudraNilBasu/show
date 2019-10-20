@@ -1,0 +1,2 @@
+
+/Applications/MacVim.app/Contents/bin/mvim

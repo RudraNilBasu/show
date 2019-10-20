@@ -121,7 +121,6 @@ impl ggez::event::EventHandler for State {
         }
     }
     // TODO: There are other stuff in this we can implement later: ex: mouse_button_up_event
-    // TODO: Oscillate between full-screen and non-fullscreen mode
 }
 
 fn main() {
