@@ -1,4 +1,5 @@
-colorscheme desert
+" colorscheme desert
+colorscheme witness
 set guifont=Consolas:h14
 
 :map <F7> :tabp<CR>
