@@ -123,7 +123,8 @@ impl ggez::event::EventHandler for State {
     // TODO: There are other stuff in this we can implement later: ex: mouse_button_up_event
 }
 
-fn main() {
+fn main()
+{
     /*
     // NOTE: Probably a hacky way to change the default window title
     let mut window_setup = ggez::conf::WindowSetup::default();
@@ -138,6 +139,11 @@ fn main() {
         dt: std::time::Duration::new(0, 0), is_fullscreen: false
     };
 
+    for all_catalogs hotloader_register_catalog(it);
+
+    hotloader_init();
+    hotloader_register_callback(my_hotloader_callback);
+
     /*
     // NOTE: As of now, it is marked as mut only to change the window_setup, if
     // there are any better ways to change the title of the program, do that
@@ -150,4 +156,19 @@ fn main() {
         .window_setup(ggez::conf::WindowSetup::default().title("Untitled :: Show"))
         .window_mode(ggez::conf::WindowMode::default().dimensions(WINDOW_X, WINDOW_Y).resizable(false)).build().unwrap();
     event::run(ctx, event_loop, state);
+}
+
+// use windows api to check if the file has changed
+fn my_hotloader_callback()
+{
+    if handled return;
+
+    logprintf("hotloader_callback", "Non-catalog asset change: %\n", full_name);
+    if change.extension == "show"
+    {
+        // @Incomplete: Only load the current show
+        // @Incomplete: Destruct current slideshow
+
+        the_slideshow = load_slideshow(full_name);
+    }
 }
