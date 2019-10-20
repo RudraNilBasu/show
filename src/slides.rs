@@ -114,33 +114,31 @@ fn load_slideshow_from_file(full_path: String, slide_show: &mut SlideShow) -> st
                 for word in command.split_whitespace() {
                     cmd_list.push(word.to_string());
                 }
-                if cmd_list[1] == "slide"
+                match cmd_list[1].as_ref()
                 {
-                    let mut slide = Slide {
-                        background_color: [0.0, 0.0, 0.0, 1.0],
-                        texts: Vec::new(),
-                    };
-                    slide_index = slide_index + 1;
-                    vec_slides.push(slide);
-                    reset_to_defaults(&mut current_text_state);
-                }
-                else if cmd_list[1] == "background"
-                {
-                    let (success, color) = read_color_alpha_optional(&mut cmd_list[2..].to_vec());
-                    vec_slides[slide_index - 1].background_color = color;
-                }
-                else if cmd_list[1] == "text_color"
-                {
-                    let (success, color) = read_color_alpha_optional(&mut cmd_list[2..].to_vec());
-                    current_text_state.text_color = color;
-                }
-                else if cmd_list[1] == "y"
-                {
-                    current_text_state.y_coordinate = cmd_list[2].parse().unwrap();
-                }
-                else
-                {
-                    println!("Command not implemented: {}", cmd_list[1]);
+                    "slide" => {
+                        let mut slide = Slide {
+                            background_color: [0.0, 0.0, 0.0, 1.0],
+                            texts: Vec::new(),
+                        };
+                        slide_index = slide_index + 1;
+                        vec_slides.push(slide);
+                        reset_to_defaults(&mut current_text_state);
+                    },
+                    "background" => {
+                        let (success, color) = read_color_alpha_optional(&mut cmd_list[2..].to_vec());
+                        vec_slides[slide_index - 1].background_color = color;
+                    },
+                    "text_color" => {
+                        let (success, color) = read_color_alpha_optional(&mut cmd_list[2..].to_vec());
+                        current_text_state.text_color = color;
+                    },
+                    "y" => {
+                        current_text_state.y_coordinate = cmd_list[2].parse().unwrap();
+                    },
+                    _ => {
+                        println!("Command not implemented: {}", cmd_list[1]);
+                    },
                 }
             }
             else
