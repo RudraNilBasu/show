@@ -125,6 +125,14 @@ impl ggez::event::EventHandler for State {
                 println!("Can't move to next slide; limit reached");
             }
         }
+        if _keycode == KeyCode::PageUp {
+            self.slide_index = 0;
+            println!("First Slide");
+        }
+        if _keycode == KeyCode::PageDown {
+            self.slide_index = self.slideshow.slides.len();
+            println!("Last Slide");
+        }
         if _keycode == KeyCode::F {
             let fullscreen_type = if self.is_fullscreen {
                 println!("setting desktop\n");
