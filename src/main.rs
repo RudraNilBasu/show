@@ -125,11 +125,11 @@ impl ggez::event::EventHandler for State {
                 println!("Can't move to next slide; limit reached");
             }
         }
-        if _keycode == KeyCode::PageUp {
+        if _keycode == KeyCode::Home {
             self.slide_index = 0;
             println!("First Slide");
         }
-        if _keycode == KeyCode::PageDown {
+        if _keycode == KeyCode::End {
             self.slide_index = self.slideshow.slides.len();
             println!("Last Slide");
         }
