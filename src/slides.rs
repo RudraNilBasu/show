@@ -5,14 +5,17 @@ use std::fs::File;
 struct SlideText
 {
     text: std::string::String,
-    text_color: [f32; 4], // TODO(@rudra): Set default value for this
+    text_color: [f32; 4],
     x_coordinate: f32,
     y_coordinate: f32,
+    justification: Justification,
 }
 
 struct Slide
 {
-    background_color: [f32; 4], // TODO(@rudra): Set default value for this
+    background_color: [f32; 4],
+    left_margin: i32,
+    right_margin: i32,
     texts: Vec<SlideText>, // TODO(@rudra): This should be SlideItem, and SlideText and SlideImage will inherit it
 }
 
@@ -21,13 +24,34 @@ struct SlideShow
     slides: Vec<Slide>,
 }
 
-/*
-static DefaultSlide: SlideText = SlideText {
-    background: [0.0, 0.0, 0.0, 1.0],
-    text: "You have reached the bounds",
-    text_color: [0.0, 0.0, 1.0, 1.0],
-};
-*/
+enum Justification {
+    LEFT,
+    RIGHT,
+    CENTER
+}
+
+impl Default for SlideText {
+    fn default() -> SlideText {
+        SlideText {
+            text: "".to_string(),
+            text_color: [1.0, 1.0, 1.0, 1.0],
+            x_coordinate: 0.5,
+            y_coordinate: 0.5,
+            justification: Justification::CENTER,
+        }
+    }
+}
+
+impl Default for Slide {
+    fn default() -> Slide {
+        Slide {
+            background_color: [0.0, 0.0, 0.0, 1.0],
+            texts: Vec::new(),
+            left_margin: -1,
+            right_margin: -1, // => unspecified
+        }
+    }
+}
 
 static current_slide_index :usize = 1;
 
@@ -41,17 +65,6 @@ fn reset_to_defaults(slide_text: &mut SlideText) -> &SlideText
     return slide_text;
 }
 
-fn init_slide_text() -> SlideText
-{
-    let mut slide_text = SlideText {
-        text: "".to_string(),
-        text_color: [1.0, 1.0, 1.0, 1.0],
-        x_coordinate: 0.5,
-        y_coordinate: 0.5,
-    };
-    return slide_text;
-}
-
 fn make_text(s: String, state: &SlideText) -> SlideText
 {
     let slide_text = SlideText {
@@ -59,6 +72,7 @@ fn make_text(s: String, state: &SlideText) -> SlideText
         text_color: state.text_color,
         x_coordinate: state.x_coordinate,
         y_coordinate: state.y_coordinate,
+        justification: Justification::CENTER,
     };
     return slide_text;
 }
@@ -94,7 +108,7 @@ fn read_color_alpha_optional(cmd_list: &mut Vec<String>) -> (bool, [f32; 4])
 fn load_slideshow_from_file(full_path: String, slide_show: &mut SlideShow) -> std::io::Result<()> {
     let mut vec_slides = Vec::new();
     let mut slide_index: usize = 0;
-    let mut current_text_state = init_slide_text();
+    let mut current_text_state : SlideText = Default::default();
     reset_to_defaults(&mut current_text_state);
 
     let f = File::open(full_path)?;
@@ -117,10 +131,7 @@ fn load_slideshow_from_file(full_path: String, slide_show: &mut SlideShow) -> st
                 match cmd_list[1].as_ref()
                 {
                     "slide" => {
-                        let mut slide = Slide {
-                            background_color: [0.0, 0.0, 0.0, 1.0],
-                            texts: Vec::new(),
-                        };
+                        let mut slide : Slide = Default::default();
                         slide_index = slide_index + 1;
                         vec_slides.push(slide);
                         reset_to_defaults(&mut current_text_state);
