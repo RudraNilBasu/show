@@ -43,7 +43,6 @@ impl ggez::event::EventHandler for State {
         self.slide_index = clamp_usize(self.slide_index, 0, self.slideshow.slides.len() - 1);
         assert!((0..self.slideshow.slides.len()).contains(&self.slide_index));
         let current_slide = &self.slideshow.slides[self.slide_index];
-        // let current_slide = &DefaultSlide;
         ggez::graphics::clear(ctx, [current_slide.background_color[0],
                               current_slide.background_color[1], current_slide.background_color[2],
                               current_slide.background_color[3]].into());
@@ -151,7 +150,6 @@ impl ggez::event::EventHandler for State {
             event::quit(_ctx);
         }
     }
-    // TODO: There are other stuff in this we can implement later: ex: mouse_button_up_event
 }
 
 fn main()
