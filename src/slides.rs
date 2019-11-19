@@ -61,19 +61,37 @@ fn reset_to_defaults(slide_text: &mut SlideText) -> &SlideText
     slide_text.text_color = [1.0, 1.0, 1.0, 1.0];
     slide_text.x_coordinate = 0.5;
     slide_text.y_coordinate = 0.5;
+    slide_text.justification = Justification::CENTER;
 
     return slide_text;
 }
 
 fn make_text(s: String, state: &SlideText) -> SlideText
 {
-    let slide_text = SlideText {
+    let mut slide_text = SlideText {
         text: s,
         text_color: state.text_color,
         x_coordinate: state.x_coordinate,
         y_coordinate: state.y_coordinate,
         justification: Justification::CENTER,
     };
+
+    // TODO: HACK: FIND A BETTER WAY TO COPY
+    match state.justification
+    {
+        Justification::CENTER =>
+        {
+            slide_text.justification = Justification::CENTER;
+        },
+        Justification::LEFT =>
+        {
+            slide_text.justification = Justification::LEFT;
+        },
+        Justification::RIGHT =>
+        {
+            slide_text.justification = Justification::RIGHT;
+        },
+    }
     return slide_text;
 }
 
@@ -144,6 +162,62 @@ fn load_slideshow_from_file(full_path: String, slide_show: &mut SlideShow) -> st
                         let (success, color) = read_color_alpha_optional(&mut cmd_list[2..].to_vec());
                         current_text_state.text_color = color;
                     },
+                    "justify" => {
+                        // TODO: HACK: FIND A BETTER WAY
+                        let kind = &cmd_list[2];
+
+                        let mut just = Justification::CENTER;
+                        match kind.as_ref()
+                        {
+                            // TODO: forced to be small case for now
+                            "left" =>
+                            {
+                                just = Justification::LEFT;
+                            }
+                            "right" =>
+                            {
+                                just = Justification::RIGHT;
+                            }
+                            "center" =>
+                            {
+                                just = Justification::CENTER;
+                            }
+                            _ =>
+                            {
+                                println!("Error, unknown justification: {}, (valid options are 'left', 'right' and 'center')", kind);
+                            }
+                        }
+                        current_text_state.justification = just;
+                    }
+                    /*
+                    "justify" => {
+                        // start JAI
+                        kind, rest := break_by_spaces(rhs);
+                        if rest {
+                            logprint(agent, "Junk at end of line: ");
+                            continue;
+                        }
+
+                        using Justification;
+                        just := CENTER;
+
+                        if kind == {
+                            case "left"; just = LEFT;
+                            case "right"; just = RIGHT;
+                            case "center"; just = CENTER;
+                            case;
+                            logprint(agent, "Error at line: Unknown justification, (valid options are 'left', 'right' and 'center')")
+                        }
+
+                        if current_slide {
+                            current_text_state.justification = just;
+                        } else {
+                            logprint(agent, "Error in line %: Got a justification but didnt start a slide yet");
+                            return null;
+                        }
+                        // end JAI
+                    },
+                    */
                     "y" => {
                         current_text_state.y_coordinate = cmd_list[2].parse().unwrap();
                     },
