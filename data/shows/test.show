@@ -16,8 +16,10 @@ There are 69,105 leaves in the pile
 : text_color 1 1 0 1
 
 : y .4
+: justify left
 Unfortunately, there's a radio
 : y .6
+: justify right
 connected to my brain
 
 : slide
@@ -25,3 +27,15 @@ connected to my brain
 
 : y .5
 That's it.
+
+: slide
+: background .0 .0 .0 1
+
+: y .1
+That's how you integrate
+: y .3
+RBA in Community.
+
+: y .7
+: size 5
+Jan 3, 2006.

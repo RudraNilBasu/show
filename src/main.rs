@@ -17,8 +17,12 @@ include!("slides.rs");
 // use slides::Vec2;
 // mod slides;
 
-static WINDOW_X :f32 = 640.0;
-static WINDOW_Y :f32= 480.0;
+// static WINDOW_X :f32 = 800.0;
+// static WINDOW_Y :f32= 400.0;
+// static WINDOW_X :f32 = 640.0;
+// static WINDOW_Y :f32= 480.0;
+static WINDOW_X :f32 = 1280.0;
+static WINDOW_Y :f32= 720.0;
 
 struct State
 {
@@ -63,8 +67,10 @@ impl ggez::event::EventHandler for State {
             // println!("{:?}", _path);
             // let fancy_font = ggez::graphics::Font::new(ctx, "C:\\Users\\rudra\\Downloads\\Fonts\\photograph_signature\\photo_sign.ttf");
             let fancy_font = ggez::graphics::Font::new(ctx, _path);
-            println!("{:?}", fancy_font);
-            
+            // println!("{:?}", fancy_font);
+
+            let integer_size = (slide_text.font_size as f32 * 0.01 * WINDOW_Y) as i32;
+            // println!("font_size: {}", slide_text.font_size);
             let display_text = ggez::graphics::Text::new(
                 ggez::graphics::TextFragment {
                     text: text.to_string(),
@@ -73,29 +79,30 @@ impl ggez::event::EventHandler for State {
                                ),
                                // font: Some(ggez::graphics::Font::default()),
                                font: fancy_font.ok(),
-                               scale: Some(ggez::graphics::Scale::uniform(30.0)),
+                               // scale: Some(ggez::graphics::Scale::uniform(30.0)),
+                               scale: Some(ggez::graphics::Scale::uniform(integer_size as f32)),
                 }
                 );
             // display_text.set_bounds(cgmath::Point2::new(100.0, 100.0), ggez::graphics::Align::Left);
             // let txt_pos_x = ((WINDOW_X - display_text.width(ctx) as f32) / 2.0) + slide_text.x_coordinate;
             // let txt_pos_y = ((WINDOW_Y - display_text.height(ctx) as f32) / 2.0) + slide_text.y_coordinate;
 
-            let margin = 50.0; // TODO: Take this from slide
-
             let txt_pos_x : f32;
             match slide_text.justification
             {
                 Justification::CENTER =>
                 {
-                    txt_pos_x = ((WINDOW_X * slide_text.x_coordinate) - (display_text.width(ctx) as f32 / 2.0) as f32);
+                    txt_pos_x = ((WINDOW_X - display_text.width(ctx) as f32) * 0.5) as f32;
                 },
                 Justification::LEFT =>
                 {
-                    txt_pos_x = margin;
+                    let left_margin = 0.1; // TODO: Get this from slide @Hardcoded
+                    txt_pos_x = left_margin * WINDOW_X;
                 },
                 Justification::RIGHT =>
                 {
-                    txt_pos_x = (WINDOW_X - (display_text.width(ctx) as f32 / 1.0) as f32 - margin);
+                    let right_margin = 0.1; // TODO: Get this from slide @Hardcoded
+                    txt_pos_x = (1.0 - right_margin) * WINDOW_X - (display_text.width(ctx) as f32); // get 0.1 from slide
                 },
                 _ =>
                 {
@@ -103,7 +110,8 @@ impl ggez::event::EventHandler for State {
                 },
             }
 
-            let txt_pos_y = ((WINDOW_Y * slide_text.y_coordinate) - (display_text.height(ctx) as f32 / 2.0) as f32);
+            // let txt_pos_y = ((WINDOW_Y * slide_text.y_coordinate) - (display_text.height(ctx) as f32 / 2.0) as f32);
+            let txt_pos_y = (WINDOW_Y * slide_text.y_coordinate);
 
             ggez::graphics::draw(ctx, &display_text,
                                  (cgmath::Point2::new(txt_pos_x, txt_pos_y),

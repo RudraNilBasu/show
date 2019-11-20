@@ -2,6 +2,8 @@ use std::io::prelude::*;
 use std::io::BufReader;
 use std::fs::File;
 
+const DEFAULT_FONT_SIZE: u32 = 10;
+
 struct SlideText
 {
     text: std::string::String,
@@ -9,6 +11,7 @@ struct SlideText
     x_coordinate: f32,
     y_coordinate: f32,
     justification: Justification,
+    font_size: u32,
 }
 
 struct Slide
@@ -38,6 +41,7 @@ impl Default for SlideText {
             x_coordinate: 0.5,
             y_coordinate: 0.5,
             justification: Justification::CENTER,
+            font_size: DEFAULT_FONT_SIZE,
         }
     }
 }
@@ -62,6 +66,7 @@ fn reset_to_defaults(slide_text: &mut SlideText) -> &SlideText
     slide_text.x_coordinate = 0.5;
     slide_text.y_coordinate = 0.5;
     slide_text.justification = Justification::CENTER;
+    slide_text.font_size = DEFAULT_FONT_SIZE;
 
     return slide_text;
 }
@@ -74,6 +79,7 @@ fn make_text(s: String, state: &SlideText) -> SlideText
         x_coordinate: state.x_coordinate,
         y_coordinate: state.y_coordinate,
         justification: Justification::CENTER,
+        font_size: state.font_size,
     };
 
     // TODO: HACK: FIND A BETTER WAY TO COPY
@@ -161,6 +167,10 @@ fn load_slideshow_from_file(full_path: String, slide_show: &mut SlideShow) -> st
                     "text_color" => {
                         let (success, color) = read_color_alpha_optional(&mut cmd_list[2..].to_vec());
                         current_text_state.text_color = color;
+                    },
+                    "size" => {
+                        // TODO: font_size <= 0
+                        current_text_state.font_size = cmd_list[2].parse().unwrap();
                     },
                     "justify" => {
                         // TODO: HACK: FIND A BETTER WAY
