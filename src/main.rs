@@ -9,7 +9,8 @@ use std::time::{Duration, SystemTime};
 use std::fs;
 use std::cmp;
 
-const SHOW_PATH: &str = "data/shows/blow.show";  //"data/shows/test.show"
+// const SHOW_PATH: &str = "data/shows/blow.show";  //"data/shows/test.show"
+const SHOW_PATH: &str = "data/shows/test.show";  //"data/shows/test.show"
 
 // TODO: @Cleanup: using modules is probably a better solution,
 // but it works for now, picked it up from this answer:
@@ -270,4 +271,19 @@ fn clamp_usize(num: usize, min: usize, max: usize) -> usize
     }
 
     return num;
+}
+
+// TODO: Move it to a new file maybe
+fn logprint(context: &str, log_type: u8, description: &str)
+{
+    let log_type_str: &str;
+    if log_type == 0
+    {
+        log_type_str = "LOG";
+    }
+    else
+    {
+        log_type_str = "ERROR";
+    }
+    println!("[{}] [{}] {}", context, log_type_str, description);
 }
