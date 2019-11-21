@@ -1,6 +1,7 @@
 use std::io::prelude::*;
 use std::io::BufReader;
 use std::fs::File;
+use std::collections::HashMap;
 
 const DEFAULT_FONT_SIZE: u32 = 10;
 
@@ -12,6 +13,7 @@ struct SlideText
     y_coordinate: f32,
     justification: Justification,
     font_size: u32,
+    font_name: String,
 }
 
 struct Slide
@@ -20,11 +22,13 @@ struct Slide
     left_margin: i32,
     right_margin: i32,
     texts: Vec<SlideText>, // TODO(@rudra): This should be SlideItem, and SlideText and SlideImage will inherit it
+    // font_asset_name_to_pointer: Table(String, *Dynamic_Font),
 }
 
 struct SlideShow
 {
     slides: Vec<Slide>,
+    font_short_name_to_asset_name: HashMap<String, String>,
 }
 
 enum Justification {
@@ -42,6 +46,7 @@ impl Default for SlideText {
             y_coordinate: 0.5,
             justification: Justification::CENTER,
             font_size: DEFAULT_FONT_SIZE,
+            font_name: "KarminaBoldItalic.otf".to_string(),
         }
     }
 }
@@ -80,6 +85,7 @@ fn make_text(s: String, state: &SlideText) -> SlideText
         y_coordinate: state.y_coordinate,
         justification: Justification::CENTER,
         font_size: state.font_size,
+        font_name: state.font_name.as_str().to_string(), // WTF?????
     };
 
     // TODO: HACK: FIND A BETTER WAY TO COPY
@@ -135,9 +141,18 @@ fn load_slideshow_from_file(full_path: String, slide_show: &mut SlideShow) -> st
     let mut current_text_state : SlideText = Default::default();
     reset_to_defaults(&mut current_text_state);
 
+    println!("doing");
+    let font = File::open("src/photo_sign.ttf");
+    // let font = File::open("C:\\Users\\rudra\\Downloads\\Fonts\\photograph_signature\\photo_sign.ttf");
+    println!("{:?}", font);
+    println!("done");
+
     let f = File::open(full_path)?;
     let mut reader = BufReader::new(f);
+    let mut line_number : i32 = 0;
+
     for line in reader.lines() {
+        line_number = line_number + 1;
         let mut command = String::new();
         for word in line.unwrap().split_whitespace() {
             command = format!("{} {} ", command, word);
@@ -161,19 +176,19 @@ fn load_slideshow_from_file(full_path: String, slide_show: &mut SlideShow) -> st
                         reset_to_defaults(&mut current_text_state);
                     },
                     "background" => {
-                        if !check_current_slide(&vec_slides) { continue; }
+                        if !check_current_slide(&vec_slides, line_number) { continue; }
 
                         let (success, color) = read_color_alpha_optional(&mut cmd_list[2..].to_vec());
                         vec_slides[slide_index - 1].background_color = color;
                     },
                     "text_color" => {
-                        if !check_current_slide(&vec_slides) { continue; }
+                        if !check_current_slide(&vec_slides, line_number) { continue; }
 
                         let (success, color) = read_color_alpha_optional(&mut cmd_list[2..].to_vec());
                         current_text_state.text_color = color;
                     },
                     "size" => {
-                        if !check_current_slide(&vec_slides) { continue; }
+                        if !check_current_slide(&vec_slides, line_number) { continue; }
 
                         // TODO: font_size <= 0
                         current_text_state.font_size = cmd_list[2].parse().unwrap();
@@ -184,7 +199,7 @@ fn load_slideshow_from_file(full_path: String, slide_show: &mut SlideShow) -> st
                         }
                     },
                     "justify" => {
-                        if !check_current_slide(&vec_slides) { continue; }
+                        if !check_current_slide(&vec_slides, line_number) { continue; }
 
                         // TODO: HACK: FIND A BETTER WAY
                         let kind = &cmd_list[2];
@@ -242,10 +257,33 @@ fn load_slideshow_from_file(full_path: String, slide_show: &mut SlideShow) -> st
                     },
                     */
                     "y" => {
-                        if !check_current_slide(&vec_slides) { continue; }
+                        if !check_current_slide(&vec_slides, line_number) { continue; }
 
                         current_text_state.y_coordinate = cmd_list[2].parse().unwrap();
                     },
+                    "declare_font" => {
+                        let short_name = &cmd_list[2];
+                        let asset_name = &cmd_list[3];
+                        if slide_show.font_short_name_to_asset_name.contains_key(short_name)
+                        {
+                            let desc = format!("line {}: Re-declaration of font name: {}", line_number, short_name);
+                            logprint("declare_font", 1, &desc);
+                            continue;
+                        }
+                        // TODO: Should we just store the ref instead?
+                        slide_show.font_short_name_to_asset_name.insert(short_name.to_string(), asset_name.to_string());
+                    },
+                    "font" => {
+                        if !check_current_slide(&vec_slides, line_number) { continue; }
+
+                        let font_name = &cmd_list[2];
+                        let mut font_asset_name = "KarminaBoldItalic.otf";
+                        if slide_show.font_short_name_to_asset_name.contains_key(font_name) {
+                            font_asset_name = &slide_show.font_short_name_to_asset_name[font_name];
+                        }
+                        current_text_state.font_name = font_asset_name.to_string();
+                        println!("{}, {}", font_name, font_asset_name);
+                    }
                     _ => {
                         println!("Command not implemented: {}", cmd_list[1]);
                     },
@@ -269,6 +307,7 @@ fn init_slideshow() -> SlideShow
     let mut vec_slides = Vec::new();
     let mut slide_show = SlideShow {
         slides: vec_slides,
+        font_short_name_to_asset_name: HashMap::new(),
     };
 
     load_slideshow_from_file(SHOW_PATH.to_string(), &mut slide_show);
@@ -276,12 +315,38 @@ fn init_slideshow() -> SlideShow
     return slide_show;
 }
 
-fn check_current_slide(vec_slides: &Vec<Slide>) -> bool
+fn check_current_slide(vec_slides: &Vec<Slide>, line_number: i32) -> bool
 {
     if vec_slides.is_empty()
     {
-        println!("Error in line <>: Got a slide or text property, but we haven't started a slide yet");
+        let desc = format!("Error in line {}: Got a slide or text property, but we haven't started a slide yet", line_number);
+        logprint("load_slideshow", 1, &desc);
+        // println!("Error in line {}: Got a slide or text property, but we haven't started a slide yet", line_number);
         return false;
     }
     return true;
+}
+
+struct Dad
+{
+    texts: Vec<Children>,
+}
+
+struct Children
+{
+    // age: u8,
+}
+
+struct Son
+{
+    child: Children,
+}
+
+fn test()
+{
+    let child_1 = &mut Children {};
+    let son_1 = &mut Son { child: Children {} };
+    let mut dads_slides = Vec::new();
+    dads_slides.push(child_1);
+    dads_slides.push(&mut son_1.child);
 }

@@ -1,0 +1,31 @@
+: slide
+: background .04 0.19 0.12 1
+
+: text_color 1 1 0.5 1
+: y .2
+Making Games in 2019
+: y .4
+and Beyond
+: y .7
+July 10, 2019
+
+
+: slide
+: background .1 0.1 0.1 1
+
+: size 6
+: text_color 0.5 0.8 0.8 1
+: y .1
+Both of your previous games, Braid and The Witness,
+: y .2
+took years to complete.
+: y .4
+There must've been highs and lows
+: y .5
+during production
+: y .7
+Can you tell us what was it like,
+: y .8
+and how did you deal with them?
+
+

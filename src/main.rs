@@ -75,6 +75,8 @@ impl ggez::event::EventHandler for State {
             let fancy_font = ggez::graphics::Font::new(ctx, _path);
             // println!("{:?}", fancy_font);
 
+            println!("font to use {}", slide_text.font_name);
+
             let integer_size = (slide_text.font_size as f32 * 0.01 * WINDOW_Y) as i32;
             let display_text = ggez::graphics::Text::new(
                 ggez::graphics::TextFragment {

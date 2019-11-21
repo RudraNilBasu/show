@@ -1,3 +1,7 @@
+: declare_font karmina    KarminaBoldItalic.otf
+: declare_font sans       KarminaBoldItalic.otf
+: declare_font fixed      CustomKarminaBoldItalic.otf
+
 : slide
 : background .5 .03 .06 1
 
