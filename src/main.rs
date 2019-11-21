@@ -9,6 +9,8 @@ use std::time::{Duration, SystemTime};
 use std::fs;
 use std::cmp;
 
+const SHOW_PATH: &str = "data/shows/blow.show";  //"data/shows/test.show"
+
 // TODO: @Cleanup: using modules is probably a better solution,
 // but it works for now, picked it up from this answer:
 // https://stackoverflow.com/a/35158265
@@ -17,12 +19,15 @@ include!("slides.rs");
 // use slides::Vec2;
 // mod slides;
 
-// static WINDOW_X :f32 = 800.0;
-// static WINDOW_Y :f32= 400.0;
+static WINDOW_X :f32 = 800.0;
+static WINDOW_Y :f32= 400.0;
 // static WINDOW_X :f32 = 640.0;
 // static WINDOW_Y :f32= 480.0;
-static WINDOW_X :f32 = 1280.0;
-static WINDOW_Y :f32= 720.0;
+// static WINDOW_X :f32 = 1280.0;
+// static WINDOW_Y :f32 = 720.0;
+
+static BACK_BUFFER_HEIGHT :f32 = WINDOW_Y;
+static BACK_BUFFER_WIDTH :f32 = WINDOW_Y;
 
 struct State
 {
@@ -70,7 +75,6 @@ impl ggez::event::EventHandler for State {
             // println!("{:?}", fancy_font);
 
             let integer_size = (slide_text.font_size as f32 * 0.01 * WINDOW_Y) as i32;
-            // println!("font_size: {}", slide_text.font_size);
             let display_text = ggez::graphics::Text::new(
                 ggez::graphics::TextFragment {
                     text: text.to_string(),
@@ -119,13 +123,14 @@ impl ggez::event::EventHandler for State {
         }
 
         /*
+        // FPS
         // println!("{} dt = {}ns", text, self.dt.subsec_nanos());
         */
 
         graphics::present(ctx)?;
         timer::yield_now();
 
-        let metadata = fs::metadata("data/shows/test.show")?;
+        let metadata = fs::metadata(SHOW_PATH)?;
         if let Ok(modified_time) = metadata.modified()
         {
             let diff = self.last_load_time.duration_since(modified_time);

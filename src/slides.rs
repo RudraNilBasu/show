@@ -161,18 +161,31 @@ fn load_slideshow_from_file(full_path: String, slide_show: &mut SlideShow) -> st
                         reset_to_defaults(&mut current_text_state);
                     },
                     "background" => {
+                        if !check_current_slide(&vec_slides) { continue; }
+
                         let (success, color) = read_color_alpha_optional(&mut cmd_list[2..].to_vec());
                         vec_slides[slide_index - 1].background_color = color;
                     },
                     "text_color" => {
+                        if !check_current_slide(&vec_slides) { continue; }
+
                         let (success, color) = read_color_alpha_optional(&mut cmd_list[2..].to_vec());
                         current_text_state.text_color = color;
                     },
                     "size" => {
+                        if !check_current_slide(&vec_slides) { continue; }
+
                         // TODO: font_size <= 0
                         current_text_state.font_size = cmd_list[2].parse().unwrap();
+                        if (current_text_state.font_size <= 0)
+                        {
+                            current_text_state.font_size = DEFAULT_FONT_SIZE;
+                            println!("ERROR: Invalid font size: {}", cmd_list[2]);
+                        }
                     },
                     "justify" => {
+                        if !check_current_slide(&vec_slides) { continue; }
+
                         // TODO: HACK: FIND A BETTER WAY
                         let kind = &cmd_list[2];
 
@@ -229,6 +242,8 @@ fn load_slideshow_from_file(full_path: String, slide_show: &mut SlideShow) -> st
                     },
                     */
                     "y" => {
+                        if !check_current_slide(&vec_slides) { continue; }
+
                         current_text_state.y_coordinate = cmd_list[2].parse().unwrap();
                     },
                     _ => {
@@ -256,7 +271,17 @@ fn init_slideshow() -> SlideShow
         slides: vec_slides,
     };
 
-    load_slideshow_from_file("data/shows/test.show".to_string(), &mut slide_show);
+    load_slideshow_from_file(SHOW_PATH.to_string(), &mut slide_show);
 
     return slide_show;
+}
+
+fn check_current_slide(vec_slides: &Vec<Slide>) -> bool
+{
+    if vec_slides.is_empty()
+    {
+        println!("Error in line <>: Got a slide or text property, but we haven't started a slide yet");
+        return false;
+    }
+    return true;
 }
