@@ -175,6 +175,11 @@ fn load_slideshow_from_file(full_path: String, slide_show: &mut SlideShow) -> st
                 match cmd_list[1].as_ref()
                 {
                     "slide" => {
+                        if !defining_style_name.is_empty() {
+                            logprint("load_slideshow", 1, &format!("Attempt to start a new slide while defining a style. (Missing :end_style for {}).", defining_style_name));
+                            define_style(slide_show, &current_text_state, defining_style_name);
+                            defining_style_name = "".to_string();
+                        }
                         let slide : Slide = Default::default();
                         slide_index = slide_index + 1;
                         vec_slides.push(slide);
@@ -300,27 +305,13 @@ fn load_slideshow_from_file(full_path: String, slide_show: &mut SlideShow) -> st
                         }
 
                         let state = slide_show.style_table[&cmd_list[2]].clone();
-                        println!("got em state: {}", state);
                         copy_slide(&state, &mut current_text_state);
-                        println!("got em state: {}", current_text_state);
-                        // TODO: FIX THIS
-                        /*
-                        let state = slide_show.style_table[&cmd_list[2]];
-
-                        unsafe {
-                            // copy_slide(& *state, &mut current_text_state); // TODO: Verify: I don't trust that it worked
-                            // println!("current_text_state: text: {}", (*state));
-                        }
-                        println!("current_text_state: {}", current_text_state);
-                        */
-                        // reset_to_defaults(); // Free strings
-                        // copy(state, current_text_state)
-                        // table_find(slide_show.style_table, cmd_list[2])
                     },
                     "begin_style" => {
                         if !defining_style_name.is_empty() {
                             logprint("begin_style", 1, &format!("Already defining style name: {}", defining_style_name));
-                            // define_style(result, slide_text); // TODO: Check
+                            define_style(slide_show, &current_text_state, defining_style_name);
+                            defining_style_name = "".to_string();
                         }
 
                         // free_string(defining_style_name);
@@ -330,10 +321,15 @@ fn load_slideshow_from_file(full_path: String, slide_show: &mut SlideShow) -> st
                     "end_style" => {
                         // TODO: if (cmd_list[3].present?) { "Junk at end of line" }
 
-                        define_style(slide_show, &current_text_state, defining_style_name);
-                        // free_string(defining_style_name);
-                        defining_style_name = "".to_string();
-                        // TODO: reset_to_defaults() ??
+                        if !defining_style_name.is_empty() {
+                            // end_style(*defining_style_name);
+                            define_style(slide_show, &current_text_state, defining_style_name);
+                            defining_style_name = "".to_string();
+                            // TODO: reset_to_defaults() ??
+                        }
+                        else {
+                            logprint("load_slideshow", 1, &format!("'end_style' without a matching 'begin_style'"));
+                        }
                     },
                     _ => {
                         println!("Command not implemented: {}", cmd_list[1]);
@@ -411,9 +407,15 @@ fn define_style(show: &mut SlideShow, state: &SlideText, name: String)
     };
 
     show.style_table.insert(name, state_copy.clone());
-    // TODO: FIX THIS
-    // show.style_table.insert(name, &state_copy);
 }
+
+/*
+fn end_style(name: &str)
+{
+    define_style(slide_show, &current_text_state, defining_style_name);
+    defining_style_name = "".to_string();
+}
+*/
 
 // TODO
 // fn copy_string(source: &String, dest: &String)
