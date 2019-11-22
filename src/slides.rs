@@ -6,6 +6,7 @@ use std::fmt;
 
 const DEFAULT_FONT_SIZE: u32 = 10;
 
+#[derive(Clone)]
 struct SlideText
 {
     text: std::string::String,
@@ -30,7 +31,7 @@ struct SlideShow
 {
     slides: Vec<Slide>,
     font_short_name_to_asset_name: HashMap<String, String>,
-    style_table: HashMap<String, *const SlideText>,
+    style_table: HashMap<String, SlideText>,
 }
 
 #[derive(Copy, Clone)]
@@ -86,7 +87,7 @@ fn reset_to_defaults(slide_text: &mut SlideText) -> &SlideText
     return slide_text;
 }
 
-unsafe fn copy_slide(source: &SlideText, dest: &mut SlideText)
+fn copy_slide(source: &SlideText, dest: &mut SlideText)
 {
     dest.text = source.text.parse().unwrap();
     dest.text_color = source.text_color;
@@ -298,6 +299,12 @@ fn load_slideshow_from_file(full_path: String, slide_show: &mut SlideShow) -> st
                             continue;
                         }
 
+                        let state = slide_show.style_table[&cmd_list[2]].clone();
+                        println!("got em state: {}", state);
+                        copy_slide(&state, &mut current_text_state);
+                        println!("got em state: {}", current_text_state);
+                        // TODO: FIX THIS
+                        /*
                         let state = slide_show.style_table[&cmd_list[2]];
 
                         unsafe {
@@ -305,6 +312,7 @@ fn load_slideshow_from_file(full_path: String, slide_show: &mut SlideShow) -> st
                             // println!("current_text_state: text: {}", (*state));
                         }
                         println!("current_text_state: {}", current_text_state);
+                        */
                         // reset_to_defaults(); // Free strings
                         // copy(state, current_text_state)
                         // table_find(slide_show.style_table, cmd_list[2])
@@ -402,7 +410,9 @@ fn define_style(show: &mut SlideShow, state: &SlideText, name: String)
         font_name: state.font_name.parse().unwrap(),
     };
 
-    show.style_table.insert(name, &state_copy);
+    show.style_table.insert(name, state_copy.clone());
+    // TODO: FIX THIS
+    // show.style_table.insert(name, &state_copy);
 }
 
 // TODO
