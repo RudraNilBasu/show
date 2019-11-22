@@ -24,6 +24,7 @@ There are 69,105 leaves in the pile
 : background .03 .5 .06 1
 : text_color 1 1 0 1
 
+: justify left
 : y .4
 Unfortunately, there's a radio
 : y .6
