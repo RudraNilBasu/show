@@ -2,6 +2,7 @@ use std::io::prelude::*;
 use std::io::BufReader;
 use std::fs::File;
 use std::collections::HashMap;
+use std::fmt;
 
 const DEFAULT_FONT_SIZE: u32 = 10;
 
@@ -29,8 +30,10 @@ struct SlideShow
 {
     slides: Vec<Slide>,
     font_short_name_to_asset_name: HashMap<String, String>,
+    style_table: HashMap<String, *const SlideText>,
 }
 
+#[derive(Copy, Clone)]
 enum Justification {
     LEFT,
     RIGHT,
@@ -62,6 +65,12 @@ impl Default for Slide {
     }
 }
 
+impl fmt::Display for SlideText {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "(text: {}, y: {}, font: {}, font_size: {})", self.text, self.y_coordinate, self.font_name, self.font_size)
+    }
+}
+
 static current_slide_index :usize = 1;
 
 fn reset_to_defaults(slide_text: &mut SlideText) -> &SlideText
@@ -77,34 +86,27 @@ fn reset_to_defaults(slide_text: &mut SlideText) -> &SlideText
     return slide_text;
 }
 
+unsafe fn copy_slide(source: &SlideText, dest: &mut SlideText)
+{
+    dest.text = source.text.parse().unwrap();
+    dest.text_color = source.text_color;
+    dest.x_coordinate = source.x_coordinate;
+    dest.y_coordinate = source.y_coordinate;
+    dest.justification = source.justification;
+    dest.font_size = source.font_size;
+}
+
 fn make_text(s: String, state: &SlideText) -> SlideText
 {
-    let mut slide_text = SlideText {
+    let slide_text = SlideText {
         text: s,
         text_color: state.text_color,
         x_coordinate: state.x_coordinate,
         y_coordinate: state.y_coordinate,
-        justification: Justification::CENTER,
+        justification: state.justification,
         font_size: state.font_size,
-        font_name: state.font_name.as_str().to_string(), // WTF?????
+        font_name: state.font_name.parse().unwrap(),
     };
-
-    // TODO: HACK: FIND A BETTER WAY TO COPY
-    match state.justification
-    {
-        Justification::CENTER =>
-        {
-            slide_text.justification = Justification::CENTER;
-        },
-        Justification::LEFT =>
-        {
-            slide_text.justification = Justification::LEFT;
-        },
-        Justification::RIGHT =>
-        {
-            slide_text.justification = Justification::RIGHT;
-        },
-    }
     return slide_text;
 }
 
@@ -140,6 +142,7 @@ fn load_slideshow_from_file(full_path: String, slide_show: &mut SlideShow) -> st
     let mut vec_slides = Vec::new();
     let mut slide_index: usize = 0;
     let mut current_text_state : SlideText = Default::default();
+    let mut defining_style_name : String = "".to_string(); // TODO: Verify String vs &str
     reset_to_defaults(&mut current_text_state);
 
     println!("doing");
@@ -177,19 +180,19 @@ fn load_slideshow_from_file(full_path: String, slide_show: &mut SlideShow) -> st
                         reset_to_defaults(&mut current_text_state);
                     },
                     "background" => {
-                        if !check_current_slide(&vec_slides, line_number) { continue; }
+                        if !check_slide_property(&vec_slides, line_number) { continue; }
 
                         let (success, color) = read_color_alpha_optional(&mut cmd_list[2..].to_vec());
                         vec_slides[slide_index - 1].background_color = color;
                     },
                     "text_color" => {
-                        if !check_current_slide(&vec_slides, line_number) { continue; }
+                        if !check_text_property(&vec_slides, &defining_style_name, line_number) { continue; }
 
                         let (success, color) = read_color_alpha_optional(&mut cmd_list[2..].to_vec());
                         current_text_state.text_color = color;
                     },
                     "size" => {
-                        if !check_current_slide(&vec_slides, line_number) { continue; }
+                        if !check_text_property(&vec_slides, &defining_style_name, line_number) { continue; }
 
                         // TODO: font_size <= 0
                         current_text_state.font_size = cmd_list[2].parse().unwrap();
@@ -200,7 +203,7 @@ fn load_slideshow_from_file(full_path: String, slide_show: &mut SlideShow) -> st
                         }
                     },
                     "justify" => {
-                        if !check_current_slide(&vec_slides, line_number) { continue; }
+                        if !check_text_property(&vec_slides, &defining_style_name, line_number) { continue; }
 
                         // TODO: HACK: FIND A BETTER WAY
                         let kind = &cmd_list[2];
@@ -258,7 +261,7 @@ fn load_slideshow_from_file(full_path: String, slide_show: &mut SlideShow) -> st
                     },
                     */
                     "y" => {
-                        if !check_current_slide(&vec_slides, line_number) { continue; }
+                        if !check_text_property(&vec_slides, &defining_style_name, line_number) { continue; }
 
                         current_text_state.y_coordinate = cmd_list[2].parse().unwrap();
                     },
@@ -275,16 +278,55 @@ fn load_slideshow_from_file(full_path: String, slide_show: &mut SlideShow) -> st
                         slide_show.font_short_name_to_asset_name.insert(short_name.to_string(), asset_name.to_string());
                     },
                     "font" => {
-                        if !check_current_slide(&vec_slides, line_number) { continue; }
+                        if !check_text_property(&vec_slides, &defining_style_name, line_number) { continue; }
 
                         let font_name = &cmd_list[2];
                         let mut font_asset_name = "KarminaBoldItalic.otf";
                         if slide_show.font_short_name_to_asset_name.contains_key(font_name) {
                             font_asset_name = &slide_show.font_short_name_to_asset_name[font_name];
                         }
+                        else {
+                            logprint("load_slideshow", 1, &format!("undefined font: {}; Using default", font_name));
+                        }
                         current_text_state.font_name = font_asset_name.to_string();
                         println!("{}, {}", font_name, font_asset_name);
-                    }
+                    },
+                    "style" => {
+                        if !slide_show.style_table.contains_key(&cmd_list[2])
+                        {
+                            logprint("load_slideshow", 1, &format!("Attempt to use undefined style: {}", cmd_list[2]));
+                            continue;
+                        }
+
+                        let state = slide_show.style_table[&cmd_list[2]];
+
+                        unsafe {
+                            // copy_slide(& *state, &mut current_text_state); // TODO: Verify: I don't trust that it worked
+                            // println!("current_text_state: text: {}", (*state));
+                        }
+                        println!("current_text_state: {}", current_text_state);
+                        // reset_to_defaults(); // Free strings
+                        // copy(state, current_text_state)
+                        // table_find(slide_show.style_table, cmd_list[2])
+                    },
+                    "begin_style" => {
+                        if !defining_style_name.is_empty() {
+                            logprint("begin_style", 1, &format!("Already defining style name: {}", defining_style_name));
+                            // define_style(result, slide_text); // TODO: Check
+                        }
+
+                        // free_string(defining_style_name);
+                        // let tests :Result<String, std::convert::Infallible> = cmd_list[2].parse();
+                        defining_style_name = cmd_list[2].parse().unwrap();
+                    },
+                    "end_style" => {
+                        // TODO: if (cmd_list[3].present?) { "Junk at end of line" }
+
+                        define_style(slide_show, &current_text_state, defining_style_name);
+                        // free_string(defining_style_name);
+                        defining_style_name = "".to_string();
+                        // TODO: reset_to_defaults() ??
+                    },
                     _ => {
                         println!("Command not implemented: {}", cmd_list[1]);
                     },
@@ -309,6 +351,7 @@ fn init_slideshow() -> SlideShow
     let mut slide_show = SlideShow {
         slides: vec_slides,
         font_short_name_to_asset_name: HashMap::new(),
+        style_table: HashMap::new(),
     };
 
     load_slideshow_from_file(SHOW_PATH.to_string(), &mut slide_show);
@@ -316,7 +359,7 @@ fn init_slideshow() -> SlideShow
     return slide_show;
 }
 
-fn check_current_slide(vec_slides: &Vec<Slide>, line_number: i32) -> bool
+fn check_slide_property(vec_slides: &Vec<Slide>, line_number: i32) -> bool
 {
     if vec_slides.is_empty()
     {
@@ -328,6 +371,47 @@ fn check_current_slide(vec_slides: &Vec<Slide>, line_number: i32) -> bool
     return true;
 }
 
+fn check_text_property(vec_slides: &Vec<Slide>, define_style: &str, line_number: i32) -> bool
+{
+    if (vec_slides.is_empty() && define_style.is_empty())
+    {
+        let desc = format!("Error in line {}: Got a slide or text property, but we haven't started a slide or style yet", line_number);
+        logprint("load_slideshow", 1, &desc);
+        return false;
+    }
+    return true;
+}
+
+fn define_style(show: &mut SlideShow, state: &SlideText, name: String)
+{
+    // table = show.style_table;
+    // @Speed: Do we need to do contains_key and then get?
+    // Can it be done in once?
+    if show.style_table.contains_key(&name) {
+        logprint("define_style", 1, &format!("Attempt to re-declare style: {}", name));
+        return;
+    }
+
+    let state_copy: SlideText = SlideText {
+        text: state.text.parse().unwrap(),
+        text_color: state.text_color,
+        x_coordinate: state.x_coordinate,
+        y_coordinate: state.y_coordinate,
+        justification: state.justification,
+        font_size: state.font_size,
+        font_name: state.font_name.parse().unwrap(),
+    };
+
+    show.style_table.insert(name, &state_copy);
+}
+
+// TODO
+// fn copy_string(source: &String, dest: &String)
+// {
+    // dest = source.parse().unwrap();
+// }
+
+// test stuff
 struct Dad
 {
     texts: Vec<Children>,
