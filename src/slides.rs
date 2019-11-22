@@ -66,12 +66,13 @@ static current_slide_index :usize = 1;
 
 fn reset_to_defaults(slide_text: &mut SlideText) -> &SlideText
 {
-    slide_text.text = "".to_string();
-    slide_text.text_color = [1.0, 1.0, 1.0, 1.0];
-    slide_text.x_coordinate = 0.5;
-    slide_text.y_coordinate = 0.5;
-    slide_text.justification = Justification::CENTER;
-    slide_text.font_size = DEFAULT_FONT_SIZE;
+    let default_slide_text: SlideText = Default::default();
+    slide_text.text = default_slide_text.text;
+    slide_text.text_color = default_slide_text.text_color;
+    slide_text.x_coordinate = default_slide_text.x_coordinate;
+    slide_text.y_coordinate = default_slide_text.y_coordinate;
+    slide_text.justification = default_slide_text.justification;
+    slide_text.font_size = default_slide_text.font_size;
 
     return slide_text;
 }
@@ -170,7 +171,7 @@ fn load_slideshow_from_file(full_path: String, slide_show: &mut SlideShow) -> st
                 match cmd_list[1].as_ref()
                 {
                     "slide" => {
-                        let mut slide : Slide = Default::default();
+                        let slide : Slide = Default::default();
                         slide_index = slide_index + 1;
                         vec_slides.push(slide);
                         reset_to_defaults(&mut current_text_state);
