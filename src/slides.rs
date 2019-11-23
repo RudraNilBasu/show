@@ -11,6 +11,8 @@ struct SlideText
 {
     text: std::string::String,
     text_color: [f32; 4],
+    left_margin: f32,
+    right_margin: f32,
     x_coordinate: f32,
     y_coordinate: f32,
     justification: Justification,
@@ -23,8 +25,8 @@ struct Slide
 {
     background_color: [f32; 4],
     visible: bool,
-    left_margin: i32,
-    right_margin: i32,
+    left_margin: f32,
+    right_margin: f32,
     texts: Vec<SlideText>, // TODO(@rudra): This should be SlideItem, and SlideText and SlideImage will inherit it
     // font_asset_name_to_pointer: Table(String, *Dynamic_Font),
 }
@@ -52,6 +54,8 @@ impl Default for SlideText {
         SlideText {
             text: "".to_string(),
             text_color: [1.0, 1.0, 1.0, 1.0],
+            left_margin: 0.1,
+            right_margin: 0.1,
             x_coordinate: 0.5,
             y_coordinate: 0.5,
             justification: Justification::CENTER,
@@ -67,8 +71,8 @@ impl Default for Slide {
             background_color: [0.0, 0.0, 0.0, 1.0],
             visible: true,
             texts: Vec::new(),
-            left_margin: -1,
-            right_margin: -1, // => unspecified
+            left_margin: 0.1,
+            right_margin: 0.1, // -1 => unspecified ?
         }
     }
 }
@@ -115,6 +119,8 @@ fn make_text(s: String, state: &SlideText) -> SlideText
     let slide_text = SlideText {
         text: s,
         text_color: state.text_color,
+        left_margin: state.left_margin,
+        right_margin: state.right_margin,
         x_coordinate: state.x_coordinate,
         y_coordinate: state.y_coordinate,
         justification: state.justification,
@@ -396,6 +402,36 @@ fn load_slideshow_from_file(full_path: String, slide_show: &mut SlideShow) -> st
                             logprint("load_slideshow", 1, &format!("'end_style' without a matching 'begin_style'"));
                         }
                     },
+                    "left_margin" => {
+                        if cmd_list.len() < 2
+                        {
+                            logprint("load_slideshow", 1, &format!("left_margin value not provided. Use=> : left_margin 0.5"));
+                            continue;
+                        }
+                        if cmd_list.len() > 3
+                        {
+                            logprint("load_slideshow", 1, &format!("Line: {}: Junk at end of line", line_number));
+                            continue;
+                        }
+                        let margin = cmd_list[2].parse().unwrap();
+                        current_text_state.left_margin = margin;
+                        // vec_slides[slide_index - 1].left_margin = margin;
+                    },
+                    "right_margin" => {
+                        if cmd_list.len() < 2
+                        {
+                            logprint("load_slideshow", 1, &format!("right_margin value not provided. Use=> : left_margin 0.5"));
+                            continue;
+                        }
+                        if cmd_list.len() > 3
+                        {
+                            logprint("load_slideshow", 1, &format!("Line: {}: Junk at end of line", line_number));
+                            continue;
+                        }
+                        let margin = cmd_list[2].parse().unwrap();
+                        current_text_state.right_margin = margin;
+                        // vec_slides[slide_index - 1].right_margin = margin;
+                    },
                     "use_slide" => {
                         if !check_slide_property(&vec_slides, line_number) { continue; }
                         let use_slide_name = &cmd_list[2];
@@ -403,8 +439,9 @@ fn load_slideshow_from_file(full_path: String, slide_show: &mut SlideShow) -> st
                         if slide_show.slide_name_to_vec_id.contains_key(use_slide_name)
                         {
                             let vec_id = slide_show.slide_name_to_vec_id[use_slide_name];
+                            let original_visibility = vec_slides[slide_index - 1].visible;
                             vec_slides[slide_index - 1] = vec_slides[vec_id].clone();
-                            vec_slides[slide_index - 1].visible = true;
+                            vec_slides[slide_index - 1].visible = original_visibility;
                         }
                         else
                         {
@@ -496,6 +533,8 @@ fn define_style(show: &mut SlideShow, state: &SlideText, name: String)
     let state_copy: SlideText = SlideText {
         text: state.text.parse().unwrap(),
         text_color: state.text_color,
+        left_margin: state.left_margin,
+        right_margin: state.right_margin,
         x_coordinate: state.x_coordinate,
         y_coordinate: state.y_coordinate,
         justification: state.justification,

@@ -91,7 +91,6 @@ impl ggez::event::EventHandler for State {
                                ),
                                font: Some(ggez::graphics::Font::default()),
                                // font: fancy_font.ok(),
-                               // scale: Some(ggez::graphics::Scale::uniform(30.0)),
                                scale: Some(ggez::graphics::Scale::uniform(integer_size as f32)),
                 }
                 );
@@ -108,12 +107,12 @@ impl ggez::event::EventHandler for State {
                 },
                 Justification::LEFT =>
                 {
-                    let left_margin = 0.1; // TODO: Get this from slide @Hardcoded
+                    let left_margin = slide_text.left_margin; // TODO: Get this from slide @Hardcoded
                     txt_pos_x = left_margin * WINDOW_X;
                 },
                 Justification::RIGHT =>
                 {
-                    let right_margin = 0.1; // TODO: Get this from slide @Hardcoded
+                    let right_margin = slide_text.right_margin; // TODO: Get this from slide @Hardcoded
                     txt_pos_x = (1.0 - right_margin) * WINDOW_X - (display_text.width(ctx) as f32); // get 0.1 from slide
                 },
                 _ =>
