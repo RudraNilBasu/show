@@ -2,31 +2,76 @@
 : declare_font sans       KarminaBoldItalic.otf
 : declare_font fixed      CustomKarminaBoldItalic.otf
 
+: begin_style my_style
+:       size 12
+:       font karmina
+:       text_color .35 .9 .35 1
+:       y .7
+:       justify right
+: end_style
+
+
+: slide Section_I no
+: text_color 0 1 0.93 0.25
+: y .15
+: size 7
+: justify right
+I. The First Section
+
+: slide Section_II no
+: text_color 0 1 0.93 1
+: y .15
+: size 7
+: justify right
+II. The Second Section
+
+: slide Section_III no
+: text_color 0 1 0.93 1
+: y .15
+: size 7
+: justify right
+III. The Final Section
+
+: slide QuestionTemplate no
+: background 0 0 0 1
+: text_color 0.5 0.8 0.8 1
+: y .2
+Questions?
+
+
 : slide
 : background .5 .03 .06 1
-
-: text_color 0 1 1 1
+: style my_style
+: size 6
+: use_slide Section_I
 Hello Sailor!!!
 
 
 : slide
 : background .2 .3 .6 1
 
-: text_color 0 0 0 1
+: text_color 0.1 0 0 1
+: use_slide Section_I
 There are 69,105 leaves in the pile
 
 : slide
+: use_slide Section_II
 : background .03 .5 .06 1
 : text_color 1 1 0 1
 
 : y .4
-: justify left
+: use_slide Section_II
+: background .03 .5 .06 1
+: justify right
 Unfortunately, there's a radio
 : y .6
-: justify right
+: justify left
+: font fixed
+: size 15
 connected to my brain
 
 : slide
+: use_slide Section_III
 : background .4 .03 .5 1
 
 : y .5
@@ -43,3 +88,17 @@ RBA in Community.
 : y .7
 : size 5
 Jan 3, 2006.
+
+: slide
+: use_slide QuestionTemplate
+
+: slide
+: use_slide QuestionTemplate
+: y .5
+No that's a bad idea!!
+
+
+: slide
+: use_slide QuestionTemplate
+: y .5
+That's a terrible idea!
