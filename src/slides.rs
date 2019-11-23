@@ -452,13 +452,8 @@ fn load_slideshow_from_file(full_path: String, slide_show: &mut SlideShow) -> st
                         // vec_slides[slide_index - 1].right_margin = margin;
                     },
                     "blank" => {
-                        // @Refactor @Copied from else
-                        let slide_text = make_text(format!(""), &current_text_state);
-                        vec_slides[slide_index - 1].texts.push(slide_text);
-
-                        // TODO: Hack: font_spacing / WINDOW_Y
-                        let delta_y = (current_text_state.font_size as f32 * 0.01) * current_text_state.line_spacing_factor;
-                        current_text_state.y_coordinate += delta_y;
+                        if !check_slide_property(&vec_slides, line_number) { continue; }
+                        current_text_state = add_line_to_slide(&mut vec_slides, slide_index, current_text_state, format!(""), line_number);
                     },
                     "use_slide" => {
                         if !check_slide_property(&vec_slides, line_number) { continue; }
@@ -483,20 +478,7 @@ fn load_slideshow_from_file(full_path: String, slide_show: &mut SlideShow) -> st
             }
             else
             {
-                if (vec_slides.len() > 0)
-                {
-                    let slide_text = make_text(format!("{}", &command), &current_text_state);
-                    vec_slides[slide_index - 1].texts.push(slide_text);
-
-                    // TODO: Hack: font_spacing / WINDOW_Y
-                    let delta_y = (current_text_state.font_size as f32 * 0.01) * current_text_state.line_spacing_factor;
-                    current_text_state.y_coordinate += delta_y;
-                    // if this is not the first slide and y is not specified here
-                }
-                else
-                {
-                    logprint("load_slideshow", 1, &format!("Line: {}: Found text for slide, but we haven't started a slide yet!", line_number));
-                }
+                current_text_state = add_line_to_slide(&mut vec_slides, slide_index, current_text_state, format!("{}", &command), line_number);
             }
         }
     }
@@ -519,6 +501,7 @@ fn init_slideshow() -> SlideShow
     };
 
     load_slideshow_from_file(SHOW_PATH.to_string(), &mut slide_show);
+    logprint("init_slideshow", 0, "Slideshow loaded successfully.");
 
     return slide_show;
 }
@@ -576,6 +559,25 @@ fn define_style(show: &mut SlideShow, state: &SlideText, name: String)
     };
 
     show.style_table.insert(name, state_copy.clone());
+}
+
+fn add_line_to_slide(vec_slides: &mut Vec<Slide>, slide_index: usize, mut current_text_state: SlideText, text: String, line_number: i32) -> SlideText
+{
+    if (vec_slides.len() > 0)
+    {
+        let slide_text = make_text(text, &current_text_state);
+        vec_slides[slide_index - 1].texts.push(slide_text);
+
+        // TODO: Hack: font_spacing / WINDOW_Y
+        let delta_y = (current_text_state.font_size as f32 * 0.01) * current_text_state.line_spacing_factor;
+        current_text_state.y_coordinate += delta_y;
+    }
+    else
+    {
+        logprint("load_slideshow", 1, &format!("Line: {}: Found text for slide, but we haven't started a slide yet!", line_number));
+    }
+
+    return current_text_state;
 }
 
 /*
