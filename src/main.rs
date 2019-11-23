@@ -20,6 +20,8 @@ include!("slides.rs");
 // use slides::Vec2;
 // mod slides;
 
+// static WINDOW_X :f32 = 1536.0;
+// static WINDOW_Y :f32= 864.0;
 static WINDOW_X :f32 = 800.0;
 static WINDOW_Y :f32= 400.0;
 // static WINDOW_X :f32 = 640.0;
@@ -50,9 +52,20 @@ impl ggez::event::EventHandler for State {
 
     fn draw(&mut self, ctx: &mut Context) -> GameResult<()> {
         // NOTE: This should probably move to update()
-        self.slide_index = clamp_usize(self.slide_index, 0, self.slideshow.slides.len() - 1);
-        assert!((0..self.slideshow.slides.len()).contains(&self.slide_index));
-        let current_slide = &self.slideshow.slides[self.slide_index];
+        let mut visible_slides = Vec::new();
+        for i in &self.slideshow.slides
+        {
+            if (i.visible)
+            {
+                visible_slides.push(i.clone());
+            }
+        }
+
+        self.slide_index = clamp_usize(self.slide_index, 0, visible_slides.len() - 1);
+        assert!((0..visible_slides.len()).contains(&self.slide_index));
+        // assert!((0..self.slideshow.slides.len()).contains(&self.slide_index));
+        let current_slide = &visible_slides[self.slide_index];
+
         ggez::graphics::clear(ctx, [current_slide.background_color[0],
                               current_slide.background_color[1], current_slide.background_color[2],
                               current_slide.background_color[3]].into());
@@ -66,7 +79,8 @@ impl ggez::event::EventHandler for State {
 
             // let fancy_font = ggez::graphics::Font::default();
             // println!("font to use {}", slide_text.font_name);
-            logprint("draw", 0, &format!("font to use: {}", slide_text.font_name));
+            // logprint("draw", 0, &format!("font to use: {}", slide_text.font_name));
+            // println!("{}, {}", file!(), line!{});
 
             let integer_size = (slide_text.font_size as f32 * 0.01 * WINDOW_Y) as i32;
             let display_text = ggez::graphics::Text::new(
@@ -107,6 +121,9 @@ impl ggez::event::EventHandler for State {
                     txt_pos_x = 0.0;
                 },
             }
+
+            // let display_mode = ctx.sdl_context.video().unwrap().current_display_mode(0).unwrap();
+            // let display_mode = &ctx.filesystem;
 
             // let txt_pos_y = ((WINDOW_Y * slide_text.y_coordinate) - (display_text.height(ctx) as f32 / 2.0) as f32);
             let txt_pos_y = (WINDOW_Y * slide_text.y_coordinate);
@@ -177,6 +194,7 @@ impl ggez::event::EventHandler for State {
         }
         if _keycode == KeyCode::F {
             let fullscreen_type = if self.is_fullscreen {
+                // TODO: ctx->conf->dimensions(1536x864)
                 println!("setting desktop\n");
                 conf::FullscreenType::Desktop
             } else {

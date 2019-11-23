@@ -18,9 +18,11 @@ struct SlideText
     font_name: String,
 }
 
+#[derive(Clone)]
 struct Slide
 {
     background_color: [f32; 4],
+    visible: bool,
     left_margin: i32,
     right_margin: i32,
     texts: Vec<SlideText>, // TODO(@rudra): This should be SlideItem, and SlideText and SlideImage will inherit it
@@ -29,9 +31,13 @@ struct Slide
 
 struct SlideShow
 {
-    slides: Vec<Slide>,
+    slides: Vec<Slide>,     // @Rename: These are only the slides that will be shown
+    // all_slides: Vec<Slide>, // all slides in the template, incl templates, not displayed, NOT
+    // GOING THIS WAY BECAUSE OF THE BORROW CHECKER
     font_short_name_to_asset_name: HashMap<String, String>,
-    style_table: HashMap<String, SlideText>,
+    style_table:                   HashMap<String, SlideText>,
+    slide_name_to_vec_id:          HashMap<String, usize>,
+    // slide_name_table:              HashMap<String, Slide>,
 }
 
 #[derive(Copy, Clone)]
@@ -59,6 +65,7 @@ impl Default for Slide {
     fn default() -> Slide {
         Slide {
             background_color: [0.0, 0.0, 0.0, 1.0],
+            visible: true,
             texts: Vec::new(),
             left_margin: -1,
             right_margin: -1, // => unspecified
@@ -69,6 +76,12 @@ impl Default for Slide {
 impl fmt::Display for SlideText {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(f, "(text: {}, y: {}, font: {}, font_size: {})", self.text, self.y_coordinate, self.font_name, self.font_size)
+    }
+}
+
+impl fmt::Display for Slide {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "(l_margin: {}, r_margin: {}, len(texts): {})", self.left_margin, self.right_margin, self.texts.len())
     }
 }
 
@@ -146,11 +159,11 @@ fn load_slideshow_from_file(full_path: String, slide_show: &mut SlideShow) -> st
     let mut defining_style_name : String = "".to_string(); // TODO: Verify String vs &str
     reset_to_defaults(&mut current_text_state);
 
-    println!("doing");
-    let font = File::open("src/photo_sign.ttf");
-    // let font = File::open("C:\\Users\\rudra\\Downloads\\Fonts\\photograph_signature\\photo_sign.ttf");
-    println!("{:?}", font);
-    println!("done");
+    // println!("doing");
+    // let font = File::open("src/photo_sign.ttf");
+    // // let font = File::open("C:\\Users\\rudra\\Downloads\\Fonts\\photograph_signature\\photo_sign.ttf");
+    // println!("{:?}", font);
+    // println!("done");
 
     let f = File::open(full_path)?;
     let mut reader = BufReader::new(f);
@@ -180,15 +193,64 @@ fn load_slideshow_from_file(full_path: String, slide_show: &mut SlideShow) -> st
                             define_style(slide_show, &current_text_state, defining_style_name);
                             defining_style_name = "".to_string();
                         }
-                        let slide : Slide = Default::default();
+
+                        let mut slide_name = "".to_string();
+                        let mut visibility : bool = true;
+                        if cmd_list.len() > 2 {
+                            let attempted_slide_name = &cmd_list[2];
+                            if (cmd_list.len() > 3) {
+                                let visibility_name = &cmd_list[3];
+
+                                match visibility_name.as_ref()
+                                {
+                                    "yes" =>
+                                    {
+                                        visibility = true;
+                                    },
+                                    "no" =>
+                                    {
+                                        visibility = false;
+                                    },
+                                    _ =>
+                                    {
+                                        logprint("load_slideshow", 1, &format!("Unrecognized visibility type: {}. Valid options are 'yes', 'no' and leaving it blank", visibility_name));
+                                    }
+                                }
+                            }
+
+                            if slide_show.slide_name_to_vec_id.contains_key(attempted_slide_name)
+                            {
+                                logprint("load_slideshow", 1, &format!("Attempted to redefine slide {}", attempted_slide_name));
+                            }
+                            else
+                            {
+                                slide_name = attempted_slide_name.to_string();
+                            }
+                        }
+
+                        let mut slide : Slide = Default::default();
                         slide_index = slide_index + 1;
+                        // slide_show.all_slides.push(slide);
+                        if !visibility  { slide.visible = false; } // TODO: Set slide.visibility = false;
                         vec_slides.push(slide);
+
+                        if !slide_name.is_empty()
+                        {
+                            let _name = slide_name.clone();
+                            slide_show.slide_name_to_vec_id.insert(slide_name, vec_slides.len() - 1);
+                            logprint("load_slideshow", 0, &format!("Inserted slide template {} => {}", _name, vec_slides.len() - 1));
+                            // TODO: THIS IS WRONG, DON'T COPY, STORE REF, WE ARE SAVING EMPTY
+                            // SLIDE
+                            // slide_show.slide_name_table.insert(slide_name.clone(), slide.clone());
+                        }
+
                         reset_to_defaults(&mut current_text_state);
                     },
                     "background" => {
                         if !check_slide_property(&vec_slides, line_number) { continue; }
 
                         let (success, color) = read_color_alpha_optional(&mut cmd_list[2..].to_vec());
+                        // TODO: This breaks for visible = false since
                         vec_slides[slide_index - 1].background_color = color;
                     },
                     "text_color" => {
@@ -319,6 +381,9 @@ fn load_slideshow_from_file(full_path: String, slide_show: &mut SlideShow) -> st
                         defining_style_name = cmd_list[2].parse().unwrap();
                     },
                     "end_style" => {
+                        if cmd_list.len() > 2 {
+                            logprint("load_slideshow", 1, &format!("Junk at end of line {}", line_number));
+                        }
                         // TODO: if (cmd_list[3].present?) { "Junk at end of line" }
 
                         if !defining_style_name.is_empty() {
@@ -331,6 +396,22 @@ fn load_slideshow_from_file(full_path: String, slide_show: &mut SlideShow) -> st
                             logprint("load_slideshow", 1, &format!("'end_style' without a matching 'begin_style'"));
                         }
                     },
+                    "use_slide" => {
+                        if !check_slide_property(&vec_slides, line_number) { continue; }
+                        let use_slide_name = &cmd_list[2];
+                        println!("Use: {}", use_slide_name);
+                        if slide_show.slide_name_to_vec_id.contains_key(use_slide_name)
+                        {
+                            let vec_id = slide_show.slide_name_to_vec_id[use_slide_name];
+                            vec_slides[slide_index - 1] = vec_slides[vec_id].clone();
+                            vec_slides[slide_index - 1].visible = true;
+                        }
+                        else
+                        {
+                            logprint("load_slideshow", 1, &format!("Style not defined: {}", use_slide_name));
+                        }
+                        // let slide = vec_slides[]
+                    },
                     _ => {
                         println!("Command not implemented: {}", cmd_list[1]);
                     },
@@ -339,7 +420,14 @@ fn load_slideshow_from_file(full_path: String, slide_show: &mut SlideShow) -> st
             else
             {
                 let slide_text = make_text(format!("{}", &command), &current_text_state);
-                vec_slides[slide_index - 1].texts.push(slide_text);
+                if (vec_slides.len() > 0)
+                {
+                    vec_slides[slide_index - 1].texts.push(slide_text);
+                }
+                else
+                {
+                    logprint("load_slideshow", 1, &format!("Line: {}: Found text for slide, but we haven't started a slide yet!", line_number));
+                }
             }
         }
     }
@@ -352,10 +440,13 @@ fn load_slideshow_from_file(full_path: String, slide_show: &mut SlideShow) -> st
 fn init_slideshow() -> SlideShow
 {
     let mut vec_slides = Vec::new();
+    // let mut all_vec_slides = Vec::new();
     let mut slide_show = SlideShow {
         slides: vec_slides,
+        // all_slides: all_vec_slides,
         font_short_name_to_asset_name: HashMap::new(),
         style_table: HashMap::new(),
+        slide_name_to_vec_id: HashMap::new(),
     };
 
     load_slideshow_from_file(SHOW_PATH.to_string(), &mut slide_show);
@@ -367,19 +458,25 @@ fn check_slide_property(vec_slides: &Vec<Slide>, line_number: i32) -> bool
 {
     if vec_slides.is_empty()
     {
-        let desc = format!("Error in line {}: Got a slide or text property, but we haven't started a slide yet", line_number);
+        let desc = format!("Line {}: Got a slide or text property, but we haven't started a slide yet", line_number);
         logprint("load_slideshow", 1, &desc);
         // println!("Error in line {}: Got a slide or text property, but we haven't started a slide yet", line_number);
         return false;
     }
     return true;
+
+    /*
+     * TODO: why do we need the vector? Why not pass the current_slide?
+     * JAI
+     * if !slide { logprint("error"); return false; } return true;
+     */
 }
 
 fn check_text_property(vec_slides: &Vec<Slide>, define_style: &str, line_number: i32) -> bool
 {
     if (vec_slides.is_empty() && define_style.is_empty())
     {
-        let desc = format!("Error in line {}: Got a slide or text property, but we haven't started a slide or style yet", line_number);
+        let desc = format!("Line {}: Got a slide or text property, but we haven't started a slide or style yet", line_number);
         logprint("load_slideshow", 1, &desc);
         return false;
     }
@@ -403,7 +500,7 @@ fn define_style(show: &mut SlideShow, state: &SlideText, name: String)
         y_coordinate: state.y_coordinate,
         justification: state.justification,
         font_size: state.font_size,
-        font_name: state.font_name.parse().unwrap(),
+        font_name: state.font_name.parse().unwrap(), // TODO: Use clone() instead everywhere
     };
 
     show.style_table.insert(name, state_copy.clone());
@@ -416,12 +513,6 @@ fn end_style(name: &str)
     defining_style_name = "".to_string();
 }
 */
-
-// TODO
-// fn copy_string(source: &String, dest: &String)
-// {
-    // dest = source.parse().unwrap();
-// }
 
 // test stuff
 struct Dad
