@@ -249,7 +249,6 @@ fn load_slideshow_from_file(full_path: String, slide_show: &mut SlideShow) -> st
                         {
                             let _name = slide_name.clone();
                             slide_show.slide_name_to_vec_id.insert(slide_name, vec_slides.len() - 1);
-                            logprint("load_slideshow", 0, &format!("Inserted slide template {} => {}", _name, vec_slides.len() - 1));
                             // TODO: THIS IS WRONG, DON'T COPY, STORE REF, WE ARE SAVING EMPTY
                             // SLIDE
                             // slide_show.slide_name_table.insert(slide_name.clone(), slide.clone());
@@ -452,10 +451,18 @@ fn load_slideshow_from_file(full_path: String, slide_show: &mut SlideShow) -> st
                         current_text_state.right_margin = margin;
                         // vec_slides[slide_index - 1].right_margin = margin;
                     },
+                    "blank" => {
+                        // @Refactor @Copied from else
+                        let slide_text = make_text(format!(""), &current_text_state);
+                        vec_slides[slide_index - 1].texts.push(slide_text);
+
+                        // TODO: Hack: font_spacing / WINDOW_Y
+                        let delta_y = (current_text_state.font_size as f32 * 0.01) * current_text_state.line_spacing_factor;
+                        current_text_state.y_coordinate += delta_y;
+                    },
                     "use_slide" => {
                         if !check_slide_property(&vec_slides, line_number) { continue; }
                         let use_slide_name = &cmd_list[2];
-                        println!("Use: {}", use_slide_name);
                         if slide_show.slide_name_to_vec_id.contains_key(use_slide_name)
                         {
                             let vec_id = slide_show.slide_name_to_vec_id[use_slide_name];
@@ -470,7 +477,7 @@ fn load_slideshow_from_file(full_path: String, slide_show: &mut SlideShow) -> st
                         // let slide = vec_slides[]
                     },
                     _ => {
-                        println!("Command not implemented: {}", cmd_list[1]);
+                        logprint("load_slideshow", 1, &format!("Command not implemented: {}", cmd_list[1]));
                     },
                 }
             }
