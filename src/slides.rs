@@ -18,6 +18,7 @@ struct SlideText
     justification: Justification,
     font_size: u32,
     font_name: String,
+    line_spacing_factor: f32,
 }
 
 #[derive(Clone)]
@@ -61,6 +62,7 @@ impl Default for SlideText {
             justification: Justification::CENTER,
             font_size: DEFAULT_FONT_SIZE,
             font_name: "KarminaBoldItalic.otf".to_string(),
+            line_spacing_factor: 1.0,
         }
     }
 }
@@ -100,6 +102,7 @@ fn reset_to_defaults(slide_text: &mut SlideText) -> &SlideText
     slide_text.y_coordinate = default_slide_text.y_coordinate;
     slide_text.justification = default_slide_text.justification;
     slide_text.font_size = default_slide_text.font_size;
+    slide_text.line_spacing_factor = default_slide_text.line_spacing_factor;
 
     return slide_text;
 }
@@ -112,6 +115,7 @@ fn copy_slide(source: &SlideText, dest: &mut SlideText)
     dest.y_coordinate = source.y_coordinate;
     dest.justification = source.justification;
     dest.font_size = source.font_size;
+    dest.line_spacing_factor = source.line_spacing_factor;
 }
 
 fn make_text(s: String, state: &SlideText) -> SlideText
@@ -126,6 +130,7 @@ fn make_text(s: String, state: &SlideText) -> SlideText
         justification: state.justification,
         font_size: state.font_size,
         font_name: state.font_name.parse().unwrap(),
+        line_spacing_factor: state.line_spacing_factor,
     };
     return slide_text;
 }
@@ -402,6 +407,21 @@ fn load_slideshow_from_file(full_path: String, slide_show: &mut SlideShow) -> st
                             logprint("load_slideshow", 1, &format!("'end_style' without a matching 'begin_style'"));
                         }
                     },
+                    "line_factor" => {
+                        if cmd_list.len() < 2
+                        {
+                            logprint("load_slideshow", 1, &format!("line_factor value not provided. Use=> : line_factor 0.5"));
+                            continue;
+                        }
+                        if cmd_list.len() > 3
+                        {
+                            logprint("load_slideshow", 1, &format!("Line: {}: Junk at end of line", line_number));
+                            continue;
+                        }
+                        let line_multiplier = cmd_list[2].parse().unwrap();
+                        current_text_state.line_spacing_factor = line_multiplier;
+                        // vec_slides[slide_index - 1].left_margin = margin;
+                    },
                     "left_margin" => {
                         if cmd_list.len() < 2
                         {
@@ -456,10 +476,15 @@ fn load_slideshow_from_file(full_path: String, slide_show: &mut SlideShow) -> st
             }
             else
             {
-                let slide_text = make_text(format!("{}", &command), &current_text_state);
                 if (vec_slides.len() > 0)
                 {
+                    let slide_text = make_text(format!("{}", &command), &current_text_state);
                     vec_slides[slide_index - 1].texts.push(slide_text);
+
+                    // TODO: Hack: font_spacing / WINDOW_Y
+                    let delta_y = (current_text_state.font_size as f32 * 0.01) * current_text_state.line_spacing_factor;
+                    current_text_state.y_coordinate += delta_y;
+                    // if this is not the first slide and y is not specified here
                 }
                 else
                 {
@@ -540,6 +565,7 @@ fn define_style(show: &mut SlideShow, state: &SlideText, name: String)
         justification: state.justification,
         font_size: state.font_size,
         font_name: state.font_name.parse().unwrap(), // TODO: Use clone() instead everywhere
+        line_spacing_factor: state.line_spacing_factor,
     };
 
     show.style_table.insert(name, state_copy.clone());
