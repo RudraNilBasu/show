@@ -1,5 +1,32 @@
+Hotload when the actual image file changes
+BUG WITH use_slide: Since it gets copied, previous slide_texts gets erased
+Crashes sometimes on hotloading intermittently
+Bug: line_factor in between texts works for one after (since we calculate later probably?)
+: line_factor 1
+Hello World
+Hello World
+Hello World
+: line_factor 1.5
+Hello World
+Hello World
+
+====================
+BUG:
+
+image: dfdsfs
+use_slide dsfdsf
+
+^ doesn't copy the slide_image over
+====================
+
+Image: Catalog to hotload images if they change
+- stb_images
+
 Load fonts
 Default Fullscreen and good fonts
+Parsing:
+    - Comments
+    - junk at end of line
 
 Bug: Windowed mode doesn't move back to the previous config
 DEFAULT VALUE FOR SLIDES

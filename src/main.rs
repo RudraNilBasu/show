@@ -118,12 +118,19 @@ impl ggez::event::EventHandler for State {
             let x: f32 = slide_image.position[0] * WINDOW_X * 0.01;
             let y: f32 = slide_image.position[1] * WINDOW_Y * 0.01;
             let scale: f32 = slide_image.scale * 0.01;
+            let color: graphics::Color = graphics::Color::new(
+                slide_image.color[0],
+                slide_image.color[1],
+                slide_image.color[2],
+                slide_image.color[3],
+                );
 
             ggez::graphics::draw(ctx, image,
                                  drawparams
                                  .dest(cgmath::Point2::new(x, y))
                                  .rotation(0.0)
                                  .scale(mint::Vector2{x: scale, y: scale})
+                                 .color(color)
                                  , )?;
         }
 

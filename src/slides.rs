@@ -25,7 +25,8 @@ struct SlideText
 struct SlideImage
 {
     image_name: String,
-    position: [f32; 2],
+    position: [f32; 2], // TODO: Use mint::Vector2{x: ..., y: ...}
+    color: [f32; 4],
     scale: f32,
 }
 
@@ -77,6 +78,17 @@ impl Default for SlideText {
     }
 }
 
+impl Default for SlideImage {
+    fn default() -> SlideImage {
+        SlideImage {
+            image_name: "".to_string(),
+            position: [0.0, 0.0],
+            color: [1.0, 1.0, 1.0, 1.0],
+            scale: 100.0,
+        }
+    }
+}
+
 impl Default for Slide {
     fn default() -> Slide {
         Slide {
@@ -92,7 +104,8 @@ impl Default for Slide {
 
 impl fmt::Display for SlideImage {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "(image_name: {}, x: {}, y: {}, scale: {})", self.image_name, self.position[0], self.position[1], self.scale)
+        // TODO: Color not drawn
+        write!(f, "(image_name: {}, x: {}, y: {}, scale: {}, color: {}, {}, {}, {})", self.image_name, self.position[0], self.position[1], self.scale, self.color[0], self.color[1], self.color[2], self.color[3])
     }
 }
 
@@ -372,6 +385,10 @@ fn load_slideshow_from_file(full_path: String, slide_show: &mut SlideShow) -> st
 
                         let asset_name = slide_show.texture_name_table[use_image_name].clone();
 
+                        let mut slide_image = parse_image_properties(cmd_list.clone());
+                        slide_image.image_name = asset_name;
+
+                        /*
                         // get x coordinate
                         if (cmd_list.len() == 3)
                         {
@@ -411,6 +428,9 @@ fn load_slideshow_from_file(full_path: String, slide_show: &mut SlideShow) -> st
                             position: [x_coordinate, y_coordinate],
                             scale: scale,
                         };
+                        vec_slides[slide_index - 1].images.push(slide_image);
+                        */
+                        println!("slide_image: {}", slide_image);
                         vec_slides[slide_index - 1].images.push(slide_image);
                     },
                     "load_image" => {
@@ -677,6 +697,96 @@ fn add_line_to_slide(vec_slides: &mut Vec<Slide>, slide_index: usize, mut curren
     }
 
     return current_text_state;
+}
+
+fn parse_image_properties(mut command_list: Vec<String>) -> SlideImage
+{
+    let mut slide_image: SlideImage = Default::default();
+
+    // TODO: Removing : image <image_name>
+    // handle errors
+    command_list.remove(0);
+    command_list.remove(0);
+    command_list.remove(0);
+
+    while(command_list.len() > 0)
+    {
+        let command = &command_list[0].clone();
+        command_list.remove(0);
+        match command.as_ref()
+        {
+            "pos" => {
+                // x coordinate
+                if command_list.len() == 0
+                {
+                    logprint("load_slideshow", 1, &format!("image: x_coordinate not provided"));
+                }
+                let x_coordinate : f32 = command_list[0].parse().unwrap();
+                command_list.remove(0);
+
+                // y coordinate
+                if command_list.len() == 0
+                {
+                    logprint("load_slideshow", 1, &format!("image: y_coordinate not provided"));
+                }
+                let y_coordinate : f32 = command_list[0].parse().unwrap();
+                command_list.remove(0);
+                slide_image.position = [x_coordinate, y_coordinate];
+            },
+            "scale" => {
+                if command_list.len() == 0
+                {
+                    logprint("load_slideshow", 1, &format!("image: scale value not provided"));
+                }
+                let scale : f32 = command_list[0].parse().unwrap();
+                command_list.remove(0);
+                slide_image.scale = scale;
+            },
+            "color" => {
+                let (mut r, mut g, mut b, mut a) = (1.0, 1.0, 1.0, 1.0);
+
+                // r
+                if command_list.len() == 0
+                {
+                    logprint("load_slideshow", 1, &format!("image: color r not provided"));
+                }
+                r = command_list[0].parse().unwrap();
+                command_list.remove(0);
+
+                // g
+                if command_list.len() == 0
+                {
+                    logprint("load_slideshow", 1, &format!("image: color g not provided"));
+                }
+                g = command_list[0].parse().unwrap();
+                command_list.remove(0);
+
+                // b
+                if command_list.len() == 0
+                {
+                    logprint("load_slideshow", 1, &format!("image: color b not provided"));
+                }
+                b = command_list[0].parse().unwrap();
+                command_list.remove(0);
+
+                // alpha
+                if !(command_list.len() == 0)
+                {
+                    let alpha_present = command_list[0].parse::<f32>().is_ok();
+                    if alpha_present
+                    {
+                        a = command_list[0].parse().unwrap();
+                        command_list.remove(0);
+                    }
+                }
+                slide_image.color = [r, g, b, a];
+            },
+            _ => {
+                logprint("image_property", 1, &format!("Unknown image property: {}", command));
+            },
+        }
+    }
+    return slide_image;
 }
 
 /*
