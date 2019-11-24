@@ -40,21 +40,38 @@ struct State
     dt: std::time::Duration,
     is_fullscreen: bool,
     last_load_time: std::time::SystemTime,
-    game_image: ggez::graphics::Image,
+    asset_name_to_image: HashMap<String, ggez::graphics::Image>,
 }
 
 impl State
 {
     fn new(ctx: &mut Context) -> GameResult<State>
     {
+        let the_slideshow = init_slideshow();
+        let mut asset_name_to_image: HashMap<String, ggez::graphics::Image> = HashMap::new();
+
+        // TODO: Profile the time
+        for (name, asset_name) in &the_slideshow.texture_name_table
+        {
+            let loaded_image = load_image(ctx, asset_name);
+            if loaded_image.is_err()
+            {
+                logprint("load_slide_image", 1, &format!("Cannot load image asset: {}. Err: {:?}", asset_name, loaded_image));
+            }
+            else
+            {
+                asset_name_to_image.insert(asset_name.to_string(), loaded_image.unwrap());
+            }
+        }
+
         let state = State
         {
             slide_index: 0,
-            slideshow: init_slideshow(),
+            slideshow: the_slideshow,
             dt: std::time::Duration::new(0, 0),
             is_fullscreen: false,
             last_load_time: SystemTime::now(),
-            game_image: load_image(ctx, "one_at_a_time.png").unwrap(),
+            asset_name_to_image: asset_name_to_image,
         };
 
         Ok(state)
@@ -95,24 +112,19 @@ impl ggez::event::EventHandler for State {
 
         for slide_image in &current_slide.images {
             let image_name = &slide_image.image_name;
-            println!("draw image: {}", image_name);
-            // let image = load_image(ctx, image_name).unwrap();
-            let image = &self.game_image;
-            
-            let drawparams = graphics::DrawParam::new();
-            let x: f32 = 0.5 * WINDOW_X;
-            let y: f32 = 0.5 * WINDOW_Y;
+            let image = &self.asset_name_to_image[image_name];
 
-            // ggez::graphics::draw(ctx, &image,
+            let drawparams = graphics::DrawParam::new();
+            let x: f32 = slide_image.position[0] * WINDOW_X * 0.01;
+            let y: f32 = slide_image.position[1] * WINDOW_Y * 0.01;
+            let scale: f32 = slide_image.scale * 0.01;
+
             ggez::graphics::draw(ctx, image,
                                  drawparams
                                  .dest(cgmath::Point2::new(x, y))
                                  .rotation(0.0)
-                                 .scale(mint::Vector2{x: 0.5, y: 0.5})
+                                 .scale(mint::Vector2{x: scale, y: scale})
                                  , )?;
-            // ggez::graphics::draw(ctx, &image,
-                                 // (cgmath::Point2::new(0.0, 0.0),
-                                 // graphics::WHITE), )?;
         }
 
         for slide_text in &current_slide.texts {
