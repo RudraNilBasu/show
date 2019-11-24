@@ -1,29 +1,47 @@
 : declare_font karmina    KarminaBoldItalic.otf
 : declare_font sans       KarminaBoldItalic.otf
-: declare_font fixed      CustomKarminaBoldItalic.otf
+: declare_font fixed      KarminaBoldItalic.otf
+: declare_font roboto     Roboto-Thin.ttf
+
+: load_image game_1   one_at_a_time.png
 
 : begin_style my_style
 :       size 12
-:       font karmina
+:       font roboto
 :       text_color .35 .9 .35 1
 :       y .7
 :       justify right
 : end_style
 
+: slide Tiny no
+: y .15
+: justify left
+: size 4
+: left_margin 0.04
+: text_color 0 1 0.93 0.25
+This text is tiny
+
 
 : slide Section_I no
+: use_slide Tiny
 : text_color 0 1 0.93 0.25
+: image game_1 0 0 95
+: right_margin 0.04
 : y .15
 : size 7
 : justify right
 I. The First Section
+: right_margin 0.1
 
 : slide Section_II no
+: use_slide Tiny
 : text_color 0 1 0.93 1
 : y .15
 : size 7
+: right_margin 0.04
 : justify right
 II. The Second Section
+: right_margin 0.1
 
 : slide Section_III no
 : text_color 0 1 0.93 1
@@ -44,7 +62,15 @@ Questions?
 : style my_style
 : size 6
 : use_slide Section_I
+: right_margin 0.1
+: text_color .99 .9 .9 1
+: y .3
+: line_factor 1.2
 Hello Sailor!!!
+I've got to be able to do
+: blank
+multi line input
+Hello
 
 
 : slide
@@ -66,7 +92,7 @@ There are 69,105 leaves in the pile
 Unfortunately, there's a radio
 : y .6
 : justify left
-: font fixed
+: font roboto
 : size 15
 connected to my brain
 
@@ -102,3 +128,11 @@ No that's a bad idea!!
 : use_slide QuestionTemplate
 : y .5
 That's a terrible idea!
+
+
+: slide
+: y .25
+: size 15
+8-min break to make tea;
+short Q&A after.
+then some half life
