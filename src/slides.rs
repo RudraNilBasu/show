@@ -61,7 +61,7 @@ impl Default for SlideText {
             y_coordinate: 0.5,
             justification: Justification::CENTER,
             font_size: DEFAULT_FONT_SIZE,
-            font_name: "KarminaBoldItalic.otf".to_string(),
+            font_name: "".to_string(),
             line_spacing_factor: 1.0,
         }
     }
@@ -101,6 +101,7 @@ fn reset_to_defaults(slide_text: &mut SlideText) -> &SlideText
     slide_text.x_coordinate = default_slide_text.x_coordinate;
     slide_text.y_coordinate = default_slide_text.y_coordinate;
     slide_text.justification = default_slide_text.justification;
+    slide_text.font_name = default_slide_text.font_name;
     slide_text.font_size = default_slide_text.font_size;
     slide_text.line_spacing_factor = default_slide_text.line_spacing_factor;
 

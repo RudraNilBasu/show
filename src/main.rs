@@ -77,10 +77,19 @@ impl ggez::event::EventHandler for State {
             let text = &slide_text.text;
             let text_color = slide_text.text_color;
 
-            // let fancy_font = ggez::graphics::Font::default();
-            // println!("font to use {}", slide_text.font_name);
-            // logprint("draw", 0, &format!("font to use: {}", slide_text.font_name));
-            // println!("{}, {}", file!(), line!{});
+            // TODO: Some fonts crash on
+
+            let slide_font = &slide_text.font_name;
+            let mut font = ggez::graphics::Font::default();
+            if !slide_font.is_empty()
+            {
+                println!("using font: {}", slide_font);
+                font = ggez::graphics::Font::new(ctx, format!("/{}", slide_font))?;
+            }
+            else
+            {
+                println!("No font specified using default");
+            }
 
             let integer_size = (slide_text.font_size as f32 * 0.01 * WINDOW_Y) as i32;
             let display_text = ggez::graphics::Text::new(
@@ -89,8 +98,8 @@ impl ggez::event::EventHandler for State {
                     color: Some(ggez::graphics::Color::new(
                             text_color[0], text_color[1], text_color[2], text_color[3])
                                ),
-                               font: Some(ggez::graphics::Font::default()),
-                               // font: fancy_font.ok(),
+                               // font: Some(ggez::graphics::Font::default()),
+                               font: Some(font),
                                scale: Some(ggez::graphics::Scale::uniform(integer_size as f32)),
                 }
                 );
@@ -248,6 +257,7 @@ fn main()
     let (ref mut ctx, ref mut event_loop) = ContextBuilder::new("show", "Rudra Nil Basu")
         .window_setup(ggez::conf::WindowSetup::default().title("Untitled :: Show"))
         .window_mode(ggez::conf::WindowMode::default().dimensions(WINDOW_X, WINDOW_Y).resizable(false)).build().unwrap();
+    println!("Game resource path: {:?}", ctx.filesystem);
     event::run(ctx, event_loop, state);
 }
 
@@ -298,25 +308,12 @@ fn logprint(context: &str, log_type: u8, description: &str)
     println!("[{}] [{}] {}", context, log_type_str, description);
 }
 
-
-// test
 /*
-fn font_test()
+fn image_test(ctx: Context)
 {
-    // let display_text = ggez::graphics::Text::new(format!("{}", text));
-    // let fancy_font = ggez::graphics::Font::new(ctx, "D:\\Projects\\show\\src\\photo_sign.ttf");
-    // let fancy_font = ggez::graphics::Font::new(ctx, "photo_sign.ttf");
-    // let fancy_font = ggez::graphics::Font::new(ctx, "./photo_sign.ttf");
-    // let fancy_font = ggez::graphics::Font::new(ctx, File::open("src/photo_sign.ttf"));
-    use std::path::Path;
-    // let _path = Path::new("./src/photo_sign.ttf");
-    // let _path = Path::new("w:/show/fonts/KarminaBoldItalic.otf");
-    let _path = Path::new("\\KarminaBoldItalic.otf");
-    println!("dsf");
-    // println!("{:?}", _path);
-    // let fancy_font = ggez::graphics::Font::new(ctx, "C:\\Users\\rudra\\Downloads\\Fonts\\photograph_signature\\photo_sign.ttf");
-    let fancy_font = ggez::graphics::Font::new(ctx, _path);
-    println!("dsf");
-    println!("{:?}", fancy_font);
+    let image = ggez::graphics::Image::new(ctx, "/one_at_a_time.png");
+    println!("{:?}", image);
 }
 */
+
+// test
