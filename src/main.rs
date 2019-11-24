@@ -40,6 +40,25 @@ struct State
     dt: std::time::Duration,
     is_fullscreen: bool,
     last_load_time: std::time::SystemTime,
+    game_image: ggez::graphics::Image,
+}
+
+impl State
+{
+    fn new(ctx: &mut Context) -> GameResult<State>
+    {
+        let state = State
+        {
+            slide_index: 0,
+            slideshow: init_slideshow(),
+            dt: std::time::Duration::new(0, 0),
+            is_fullscreen: false,
+            last_load_time: SystemTime::now(),
+            game_image: load_image(ctx, "one_at_a_time.png").unwrap(),
+        };
+
+        Ok(state)
+    }
 }
 
 impl ggez::event::EventHandler for State {
@@ -77,13 +96,15 @@ impl ggez::event::EventHandler for State {
         for slide_image in &current_slide.images {
             let image_name = &slide_image.image_name;
             println!("draw image: {}", image_name);
-            let image = load_image(ctx, image_name).unwrap();
+            // let image = load_image(ctx, image_name).unwrap();
+            let image = &self.game_image;
             
             let drawparams = graphics::DrawParam::new();
             let x: f32 = 0.5 * WINDOW_X;
             let y: f32 = 0.5 * WINDOW_Y;
 
-            ggez::graphics::draw(ctx, &image,
+            // ggez::graphics::draw(ctx, &image,
+            ggez::graphics::draw(ctx, image,
                                  drawparams
                                  .dest(cgmath::Point2::new(x, y))
                                  .rotation(0.0)
@@ -245,11 +266,6 @@ fn main()
     // let mut window_mode = ggez::conf::WindowMode::default();
     // window_mode.fullscreen_type = ggez::conf::FullscreenType::True;
     */
-    let state = &mut State {
-        slide_index: 0, slideshow: init_slideshow(),
-        dt: std::time::Duration::new(0, 0), is_fullscreen: false,
-        last_load_time: SystemTime::now(),
-    };
 
     /*
     // copied from jai
@@ -278,6 +294,14 @@ fn main()
     println!("res: {:?}", res);
     */
 
+    /*
+    let state = &mut State {
+        slide_index: 0, slideshow: init_slideshow(),
+        dt: std::time::Duration::new(0, 0), is_fullscreen: false,
+        last_load_time: SystemTime::now(),
+    };
+    */
+    let state = &mut State::new(ctx).unwrap();
     event::run(ctx, event_loop, state);
 }
 
