@@ -16,6 +16,7 @@ const SHOW_PATH: &str = "data/shows/test.show";  //"data/shows/test.show"
 // but it works for now, picked it up from this answer:
 // https://stackoverflow.com/a/35158265
 include!("slides.rs");
+include!("draw.rs");
 
 // use slides::Vec2;
 // mod slides;
@@ -73,23 +74,35 @@ impl ggez::event::EventHandler for State {
         // TODO: Use this for text rendering:
         // https://github.com/ggez/ggez/blob/master/examples/text.rs
 
+        for slide_image in &current_slide.images {
+            let image_name = &slide_image.image_name;
+            println!("draw image: {}", image_name);
+            let image = load_image(ctx, image_name).unwrap();
+            
+            let drawparams = graphics::DrawParam::new();
+            let x: f32 = 0.5 * WINDOW_X;
+            let y: f32 = 0.5 * WINDOW_Y;
+
+            ggez::graphics::draw(ctx, &image,
+                                 drawparams
+                                 .dest(cgmath::Point2::new(x, y))
+                                 .rotation(0.0)
+                                 .scale(mint::Vector2{x: 0.5, y: 0.5})
+                                 , )?;
+            // ggez::graphics::draw(ctx, &image,
+                                 // (cgmath::Point2::new(0.0, 0.0),
+                                 // graphics::WHITE), )?;
+        }
+
         for slide_text in &current_slide.texts {
             let text = &slide_text.text;
             let text_color = slide_text.text_color;
 
-            // TODO: Some fonts crash on
+            // TODO: Some fonts crash ex: Karmina
 
-            let slide_font = &slide_text.font_name;
-            let mut font = ggez::graphics::Font::default();
-            if !slide_font.is_empty()
-            {
-                println!("using font: {}", slide_font);
-                font = ggez::graphics::Font::new(ctx, format!("/{}", slide_font))?;
-            }
-            else
-            {
-                println!("No font specified using default");
-            }
+            // TODO: @Speed: Call this for every init_slideshow not for all draw()
+            // and store it as a vec in MainState or something
+            let font = load_font(ctx, &slide_text.font_name);
 
             let integer_size = (slide_text.font_size as f32 * 0.01 * WINDOW_Y) as i32;
             let display_text = ggez::graphics::Text::new(
@@ -143,6 +156,7 @@ impl ggez::event::EventHandler for State {
 
         /*
         // FPS
+        println!("dt = {}ns", self.dt.subsec_nanos());
         // println!("{} dt = {}ns", text, self.dt.subsec_nanos());
         */
 
@@ -162,8 +176,7 @@ impl ggez::event::EventHandler for State {
         }
         else
         {
-            // TODO: Logging
-            println!("ERROR: last_modified_time: Not supported on this platform");
+            logprint("draw", 1, &format!("last_modified_time: Not supported on this platform"));
         }
         Ok(())
     }
@@ -257,7 +270,14 @@ fn main()
     let (ref mut ctx, ref mut event_loop) = ContextBuilder::new("show", "Rudra Nil Basu")
         .window_setup(ggez::conf::WindowSetup::default().title("Untitled :: Show"))
         .window_mode(ggez::conf::WindowMode::default().dimensions(WINDOW_X, WINDOW_Y).resizable(false)).build().unwrap();
+
+
+    /*
     println!("Game resource path: {:?}", ctx.filesystem);
+    let res = load_image(ctx, "one_at_a_time.png");
+    println!("res: {:?}", res);
+    */
+
     event::run(ctx, event_loop, state);
 }
 
@@ -307,13 +327,3 @@ fn logprint(context: &str, log_type: u8, description: &str)
     }
     println!("[{}] [{}] {}", context, log_type_str, description);
 }
-
-/*
-fn image_test(ctx: Context)
-{
-    let image = ggez::graphics::Image::new(ctx, "/one_at_a_time.png");
-    println!("{:?}", image);
-}
-*/
-
-// test

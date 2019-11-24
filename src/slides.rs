@@ -22,12 +22,21 @@ struct SlideText
 }
 
 #[derive(Clone)]
+struct SlideImage
+{
+    image_name: String,
+    position: [f32; 2],
+    scale: f32,
+}
+
+#[derive(Clone)]
 struct Slide
 {
     background_color: [f32; 4],
     visible: bool,
     left_margin: f32,
     right_margin: f32,
+    images: Vec<SlideImage>,
     texts: Vec<SlideText>, // TODO(@rudra): This should be SlideItem, and SlideText and SlideImage will inherit it
     // font_asset_name_to_pointer: Table(String, *Dynamic_Font),
 }
@@ -38,6 +47,7 @@ struct SlideShow
     // all_slides: Vec<Slide>, // all slides in the template, incl templates, not displayed, NOT
     // GOING THIS WAY BECAUSE OF THE BORROW CHECKER
     font_short_name_to_asset_name: HashMap<String, String>,
+    texture_name_table:            HashMap<String, String>,
     style_table:                   HashMap<String, SlideText>,
     slide_name_to_vec_id:          HashMap<String, usize>,
     // slide_name_table:              HashMap<String, Slide>,
@@ -73,9 +83,16 @@ impl Default for Slide {
             background_color: [0.0, 0.0, 0.0, 1.0],
             visible: true,
             texts: Vec::new(),
+            images: Vec::new(),
             left_margin: 0.1,
             right_margin: 0.1, // -1 => unspecified ?
         }
+    }
+}
+
+impl fmt::Display for SlideImage {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "(image_name: {}, x: {}, y: {}, scale: {})", self.image_name, self.position[0], self.position[1], self.scale)
     }
 }
 
@@ -344,6 +361,87 @@ fn load_slideshow_from_file(full_path: String, slide_show: &mut SlideShow) -> st
 
                         current_text_state.y_coordinate = cmd_list[2].parse().unwrap();
                     },
+                    "image" => {
+                        if !check_text_property(&vec_slides, &defining_style_name, line_number) { continue; }
+
+                        let use_image_name = &cmd_list[2];
+                        if !slide_show.texture_name_table.contains_key(use_image_name)
+                        {
+                            logprint("load_slideshow", 1, &format!("Image not defined: {}", use_image_name));
+                        }
+
+                        let asset_name = slide_show.texture_name_table[use_image_name].clone();
+
+                        // get x coordinate
+                        if (cmd_list.len() == 3)
+                        {
+                            logprint("load_slideshow", 1, &format!("image: x_coordinate not provided"));
+                            continue;
+                        }
+
+                        let x_coordinate : f32 = cmd_list[3].parse().unwrap();
+
+                        // get y coordinate
+                        if (cmd_list.len() == 4)
+                        {
+                            logprint("load_slideshow", 1, &format!("image: y_coordinate not provided"));
+                            continue;
+                        }
+
+                        let y_coordinate : f32 = cmd_list[4].parse().unwrap();
+
+                        // TODO: make optional?
+                        // get scale
+                        if (cmd_list.len() == 5)
+                        {
+                            logprint("load_slideshow", 1, &format!("image: scale not provided"));
+                            continue;
+                        }
+
+                        let scale : f32 = cmd_list[5].parse().unwrap();
+
+                        // Junk at end of line check
+                        if cmd_list.len() > 6
+                        {
+                            logprint("load_slideshow", 1, &format!("Junk at end of line: {}", line_number));
+                        }
+
+                        let slide_image: SlideImage = SlideImage {
+                            image_name: asset_name,
+                            position: [x_coordinate, y_coordinate],
+                            scale: scale,
+                        };
+                        vec_slides[slide_index - 1].images.push(slide_image);
+                    },
+                    "load_image" => {
+                        let short_name = &cmd_list[2];
+                        let asset_name = &cmd_list[3];
+
+                        if slide_show.texture_name_table.contains_key(short_name)
+                        {
+                            let desc = format!("line {}: Re-declaration of image: {}", line_number, short_name);
+                            logprint("declare_font", 1, &desc);
+                            continue;
+                        }
+                        // TODO: Load and save the font in the MainState?
+                        slide_show.texture_name_table.insert(short_name.to_string(), asset_name.to_string());
+                        // test code
+                        /*
+                        map = find(catalog, asset_name);
+
+                        if !map {
+                            println!("Didn't find");
+                            continue;
+                        }
+
+                        dummy, found = table_find(texture_name_table, short_name);
+                        if found {
+                            println!("Re-define image <short_name>");
+                        }
+
+                        table_add(texture_name_table, short_name.clone(), asset_name.clone());
+                        */
+                    },
                     "declare_font" => {
                         let short_name = &cmd_list[2];
                         let asset_name = &cmd_list[3];
@@ -368,7 +466,6 @@ fn load_slideshow_from_file(full_path: String, slide_show: &mut SlideShow) -> st
                             logprint("load_slideshow", 1, &format!("undefined font: {}; Using default", font_name));
                         }
                         current_text_state.font_name = font_asset_name.to_string();
-                        println!("{}, {}", font_name, font_asset_name);
                     },
                     "style" => {
                         if !slide_show.style_table.contains_key(&cmd_list[2])
@@ -497,6 +594,7 @@ fn init_slideshow() -> SlideShow
         slides: vec_slides,
         // all_slides: all_vec_slides,
         font_short_name_to_asset_name: HashMap::new(),
+        texture_name_table: HashMap::new(),
         style_table: HashMap::new(),
         slide_name_to_vec_id: HashMap::new(),
     };
