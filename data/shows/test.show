@@ -25,13 +25,37 @@ This text is tiny
 : slide Section_I no
 : use_slide Tiny
 : text_color 0 1 0.93 0.25
-: image game_1 0 0 95
+: image game_1 pos 30 10 scale 50 scale_color .5 .5 .5 .9 crop 10 10 0 0 rotation 10
 : right_margin 0.04
 : y .15
 : size 7
 : justify right
 I. The First Section
 : right_margin 0.1
+
+: slide
+: background .04 0.19 0.12 1
+
+: text_color 1 1 0.5 1
+: y .2
+Making Games in 2019
+: blank
+and Beyond
+: y .7
+July 10, 2019
+
+: slide
+: image game_1 pos 0 0 scale 100 scale_color 1 1 1 1
+
+: slide
+: image game_1 pos 0 0 scale 100 scale_color 1 1 1 .2
+: y .1
+One at a Time
+
+: text_color 1 0 0 1
+: y .5
+: font roboto
+Hello World
 
 : slide Section_II no
 : use_slide Tiny
