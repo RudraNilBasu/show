@@ -5,6 +5,7 @@ use std::collections::HashMap;
 use std::fmt;
 
 const DEFAULT_FONT_SIZE: u32 = 10;
+const PI: f32 = 3.141592653589793238;
 
 #[derive(Clone)]
 struct SlideText
@@ -25,9 +26,10 @@ struct SlideText
 struct SlideImage
 {
     image_name: String,
-    position: [f32; 2], // TODO: Use mint::Vector2{x: ..., y: ...}
-    color: [f32; 4],
+    position: [f32; 2], // TODO: maybe Use mint::Vector2 { x: 1.0, y: 1.0 }
+    scale_color: [f32; 4],
     scale: f32,
+    rotation: f32, // this is in radian
 }
 
 #[derive(Clone)]
@@ -83,8 +85,9 @@ impl Default for SlideImage {
         SlideImage {
             image_name: "".to_string(),
             position: [0.0, 0.0],
-            color: [1.0, 1.0, 1.0, 1.0],
+            scale_color: [1.0, 1.0, 1.0, 1.0],
             scale: 100.0,
+            rotation: 0.0,
         }
     }
 }
@@ -105,7 +108,7 @@ impl Default for Slide {
 impl fmt::Display for SlideImage {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         // TODO: Color not drawn
-        write!(f, "(image_name: {}, x: {}, y: {}, scale: {}, color: {}, {}, {}, {})", self.image_name, self.position[0], self.position[1], self.scale, self.color[0], self.color[1], self.color[2], self.color[3])
+        write!(f, "(image_name: {}, x: {}, y: {}, scale: {}, scale_color: {}, {}, {}, {}, rotation: {})", self.image_name, self.position[0], self.position[1], self.scale, self.scale_color[0], self.scale_color[1], self.scale_color[2], self.scale_color[3], self.rotation)
     }
 }
 
@@ -169,7 +172,7 @@ fn make_text(s: String, state: &SlideText) -> SlideText
 fn read_color_alpha_optional(cmd_list: &mut Vec<String>) -> (bool, [f32; 4])
 {
     if cmd_list.len() < 3 {
-        println!("Failed to read color vector");
+        logprint("read_color_alpha_optional", 1, &format!("Failed to read color vector"));
         return (false, [0.0, 0.0, 0.0, 0.0]);
     }
     let mut r = cmd_list.remove(0);
@@ -430,7 +433,6 @@ fn load_slideshow_from_file(full_path: String, slide_show: &mut SlideShow) -> st
                         };
                         vec_slides[slide_index - 1].images.push(slide_image);
                         */
-                        println!("slide_image: {}", slide_image);
                         vec_slides[slide_index - 1].images.push(slide_image);
                     },
                     "load_image" => {
@@ -742,7 +744,7 @@ fn parse_image_properties(mut command_list: Vec<String>) -> SlideImage
                 command_list.remove(0);
                 slide_image.scale = scale;
             },
-            "color" => {
+            "scale_color" => {
                 let (mut r, mut g, mut b, mut a) = (1.0, 1.0, 1.0, 1.0);
 
                 // r
@@ -779,7 +781,55 @@ fn parse_image_properties(mut command_list: Vec<String>) -> SlideImage
                         command_list.remove(0);
                     }
                 }
-                slide_image.color = [r, g, b, a];
+                slide_image.scale_color = [r, g, b, a];
+            },
+            "rotation" => {
+                // TODO: Rotate around center?
+                if command_list.len() == 0
+                {
+                    logprint("load_slideshow", 1, &format!("image: crop left not provided"));
+                }
+                let degree:f32 = command_list[0].parse().unwrap();
+                command_list.remove(0);
+
+                slide_image.rotation = degree * (PI / 180.0);
+            },
+            "crop" => {
+                let (mut left, mut right, mut top, mut bottom) = (0.0, 0.0, 0.0, 0.0);
+
+                // left
+                if command_list.len() == 0
+                {
+                    logprint("load_slideshow", 1, &format!("image: crop left not provided"));
+                }
+                left = command_list[0].parse().unwrap();
+                command_list.remove(0);
+
+                // right
+                if command_list.len() == 0
+                {
+                    logprint("load_slideshow", 1, &format!("image: crop right not provided"));
+                }
+                right = command_list[0].parse().unwrap();
+                command_list.remove(0);
+
+                // bottom
+                if command_list.len() == 0
+                {
+                    logprint("load_slideshow", 1, &format!("image: bottom value not provided"));
+                }
+                bottom = command_list[0].parse().unwrap();
+                command_list.remove(0);
+
+                // top
+                if command_list.len() == 0
+                {
+                    logprint("load_slideshow", 1, &format!("image: top value not provided"));
+                }
+                top = command_list[0].parse().unwrap();
+                command_list.remove(0);
+
+                println!("Crop is not implemented though :jebated");
             },
             _ => {
                 logprint("image_property", 1, &format!("Unknown image property: {}", command));

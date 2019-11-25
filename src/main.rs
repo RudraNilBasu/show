@@ -119,16 +119,16 @@ impl ggez::event::EventHandler for State {
             let y: f32 = slide_image.position[1] * WINDOW_Y * 0.01;
             let scale: f32 = slide_image.scale * 0.01;
             let color: graphics::Color = graphics::Color::new(
-                slide_image.color[0],
-                slide_image.color[1],
-                slide_image.color[2],
-                slide_image.color[3],
+                slide_image.scale_color[0],
+                slide_image.scale_color[1],
+                slide_image.scale_color[2],
+                slide_image.scale_color[3],
                 );
 
             ggez::graphics::draw(ctx, image,
                                  drawparams
                                  .dest(cgmath::Point2::new(x, y))
-                                 .rotation(0.0)
+                                 .rotation(slide_image.rotation * -1.0)
                                  .scale(mint::Vector2{x: scale, y: scale})
                                  .color(color)
                                  , )?;
@@ -231,7 +231,6 @@ impl ggez::event::EventHandler for State {
     {
         if _keycode == KeyCode::Left {
             if self.slide_index > 0 {
-                println!("prev slide");
                 self.slide_index -= 1;
             } else {
                 println!("Can't move to prev slide; limit reached");
@@ -239,7 +238,6 @@ impl ggez::event::EventHandler for State {
         }
         if _keycode == KeyCode::Right {
             if self.slide_index < (self.slideshow.slides.len() - 1) {
-                println!("next slide");
                 self.slide_index += 1;
             } else {
                 println!("Can't move to next slide; limit reached");

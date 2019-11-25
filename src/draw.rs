@@ -23,7 +23,6 @@ fn load_image(ctx: &mut Context, image_filename: &str) -> Result<ggez::graphics:
         let result = ggez::graphics::Image::new(ctx, format!("/{}", image_filename));
         if result.is_err()
         {
-            logprint("load_image", 1, &format!("Failed to load image: {}", image_filename));
             return Err("Failed to load image".to_string());
         }
 
@@ -32,7 +31,6 @@ fn load_image(ctx: &mut Context, image_filename: &str) -> Result<ggez::graphics:
     }
     else
     {
-        logprint("load_image", 1, &format!("Can't load image, image name is empty"));
         return Err("image_name is empty".to_string());
     }
 }
