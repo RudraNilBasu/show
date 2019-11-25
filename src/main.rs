@@ -9,6 +9,9 @@ use std::time::{Duration, SystemTime};
 use std::fs;
 use std::cmp;
 
+mod draw;
+// mod slides;
+
 // const SHOW_PATH: &str = "data/shows/blow.show";  //"data/shows/test.show"
 const SHOW_PATH: &str = "data/shows/test.show";  //"data/shows/test.show"
 
@@ -16,7 +19,7 @@ const SHOW_PATH: &str = "data/shows/test.show";  //"data/shows/test.show"
 // but it works for now, picked it up from this answer:
 // https://stackoverflow.com/a/35158265
 include!("slides.rs");
-include!("draw.rs");
+// include!("draw.rs");
 
 // use slides::Vec2;
 // mod slides;
@@ -53,7 +56,7 @@ impl State
         // TODO: Profile the time
         for (name, asset_name) in &the_slideshow.texture_name_table
         {
-            let loaded_image = load_image(ctx, asset_name);
+            let loaded_image = draw::load_image(ctx, asset_name);
             if loaded_image.is_err()
             {
                 logprint("load_slide_image", 1, &format!("Cannot load image asset: {}. Err: {:?}", asset_name, loaded_image));
@@ -142,7 +145,7 @@ impl ggez::event::EventHandler for State {
 
             // TODO: @Speed: Call this for every init_slideshow not for all draw()
             // and store it as a vec in MainState or something
-            let font = load_font(ctx, &slide_text.font_name);
+            let font = draw::load_font(ctx, &slide_text.font_name);
 
             let integer_size = (slide_text.font_size as f32 * 0.01 * WINDOW_Y) as i32;
             let display_text = ggez::graphics::Text::new(

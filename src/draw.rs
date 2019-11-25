@@ -1,4 +1,6 @@
-fn load_font(ctx: &mut Context, font_filename: &str) -> ggez::graphics::Font
+use ggez::Context;
+
+pub fn load_font(ctx: &mut Context, font_filename: &str) -> ggez::graphics::Font
 {
     let mut font = ggez::graphics::Font::default();
     if !font_filename.is_empty()
@@ -15,7 +17,7 @@ fn load_font(ctx: &mut Context, font_filename: &str) -> ggez::graphics::Font
     return font;
 }
 
-fn load_image(ctx: &mut Context, image_filename: &str) -> Result<ggez::graphics::Image, String>
+pub fn load_image(ctx: &mut Context, image_filename: &str) -> Result<ggez::graphics::Image, String>
 {
     let mut image : ggez::graphics::Image;
     if !image_filename.is_empty()
