@@ -203,6 +203,15 @@ impl ggez::event::EventHandler for State {
         // println!("{} dt = {}ns", text, self.dt.subsec_nanos());
         */
 
+        // test: Draw a rectangle
+        // move to draw.rs
+        // let rect = ggez::graphics::Rect {x: 0.0, y: 0.0, w: 50.0, h: 50.0};
+        // let color = graphics::Color::new(0.0, 0.0, 0.0, 1.0);
+        // let draw_mode :graphics::DrawMode = graphics::DrawMode::Fill(graphics::FillOptions::default());
+        // let mesh: graphics::Mesh = ggez::graphics::Mesh::new_rectangle(ctx, draw_mode, rect, color).unwrap();
+        let rect = draw::load_rectangle(ctx);
+        graphics::draw(ctx, &rect, graphics::DrawParam::new());
+
         graphics::present(ctx)?;
         timer::yield_now();
 
@@ -248,11 +257,9 @@ impl ggez::event::EventHandler for State {
         }
         if _keycode == KeyCode::Home {
             self.slide_index = 0;
-            println!("First Slide");
         }
         if _keycode == KeyCode::End {
             self.slide_index = self.slideshow.slides.len();
-            println!("Last Slide");
         }
         if _keycode == KeyCode::F {
             let fullscreen_type = if self.is_fullscreen {

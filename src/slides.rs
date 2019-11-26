@@ -29,6 +29,8 @@ struct SlideImage
     position: [f32; 2], // TODO: maybe Use mint::Vector2 { x: 1.0, y: 1.0 }
     scale_color: [f32; 4],
     scale: f32,
+    // border_color: [f32; 4],
+    // border_width: f32,
     rotation: f32, // this is in radian
 }
 
@@ -223,6 +225,7 @@ fn load_slideshow_from_file(full_path: String, slide_show: &mut SlideShow) -> st
         command = command.trim().to_string();
         if !command.is_empty()
         {
+            if command.starts_with('#') { continue; }
             if command.starts_with(':')
             {
                 // this is a command
@@ -571,10 +574,12 @@ fn load_slideshow_from_file(full_path: String, slide_show: &mut SlideShow) -> st
                         current_text_state.right_margin = margin;
                         // vec_slides[slide_index - 1].right_margin = margin;
                     },
+                    /*
                     "blank" => {
                         if !check_slide_property(&vec_slides, line_number) { continue; }
                         current_text_state = add_line_to_slide(&mut vec_slides, slide_index, current_text_state, format!(""), line_number);
                     },
+                    */
                     "use_slide" => {
                         if !check_slide_property(&vec_slides, line_number) { continue; }
                         let use_slide_name = &cmd_list[2];
@@ -598,6 +603,10 @@ fn load_slideshow_from_file(full_path: String, slide_show: &mut SlideShow) -> st
             }
             else
             {
+                if (command.starts_with('\\'))
+                {
+                    command = command[1..].to_string();
+                }
                 current_text_state = add_line_to_slide(&mut vec_slides, slide_index, current_text_state, format!("{}", &command), line_number);
             }
         }
@@ -743,6 +752,56 @@ fn parse_image_properties(mut command_list: Vec<String>) -> SlideImage
                 let scale : f32 = command_list[0].parse().unwrap();
                 command_list.remove(0);
                 slide_image.scale = scale;
+            },
+            "border_width" => {
+                if command_list.len() == 0
+                {
+                    logprint("load_slideshow", 1, &format!("image: scale value not provided"));
+                }
+                let border_width : f32 = command_list[0].parse().unwrap();
+                command_list.remove(0);
+                logprint("parse_image_properties", 0, &format!("border_with not implemented: {}", border_width));
+                // slide_image.border_width = border_width;
+            },
+            "border_color" => {
+                let (mut r, mut g, mut b, mut a) = (1.0, 1.0, 1.0, 1.0);
+
+                // r
+                if command_list.len() == 0
+                {
+                    logprint("load_slideshow", 1, &format!("image: color r not provided"));
+                }
+                r = command_list[0].parse().unwrap();
+                command_list.remove(0);
+
+                // g
+                if command_list.len() == 0
+                {
+                    logprint("load_slideshow", 1, &format!("image: color g not provided"));
+                }
+                g = command_list[0].parse().unwrap();
+                command_list.remove(0);
+
+                // b
+                if command_list.len() == 0
+                {
+                    logprint("load_slideshow", 1, &format!("image: color b not provided"));
+                }
+                b = command_list[0].parse().unwrap();
+                command_list.remove(0);
+
+                // alpha
+                if !(command_list.len() == 0)
+                {
+                    let alpha_present = command_list[0].parse::<f32>().is_ok();
+                    if alpha_present
+                    {
+                        a = command_list[0].parse().unwrap();
+                        command_list.remove(0);
+                    }
+                }
+                logprint("parse_image_properties", 0, &format!("border_color not implemented: ({}, {}, {}, {})", r, g, b, a));
+                // slide_image.border_color = [r, g, b, a];
             },
             "scale_color" => {
                 let (mut r, mut g, mut b, mut a) = (1.0, 1.0, 1.0, 1.0);
