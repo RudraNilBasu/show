@@ -29,8 +29,8 @@ struct SlideImage
     position: [f32; 2], // TODO: maybe Use mint::Vector2 { x: 1.0, y: 1.0 }
     scale_color: [f32; 4],
     scale: f32,
-    // border_color: [f32; 4],
-    // border_width: f32,
+    border_color: [f32; 4],
+    border_width: f32,
     rotation: f32, // this is in radian
 }
 
@@ -89,6 +89,8 @@ impl Default for SlideImage {
             position: [0.0, 0.0],
             scale_color: [1.0, 1.0, 1.0, 1.0],
             scale: 100.0,
+            border_color: [0.0, 0.0, 0.0, 0.0],
+            border_width: 0.0,
             rotation: 0.0,
         }
     }
@@ -110,7 +112,13 @@ impl Default for Slide {
 impl fmt::Display for SlideImage {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         // TODO: Color not drawn
-        write!(f, "(image_name: {}, x: {}, y: {}, scale: {}, scale_color: {}, {}, {}, {}, rotation: {})", self.image_name, self.position[0], self.position[1], self.scale, self.scale_color[0], self.scale_color[1], self.scale_color[2], self.scale_color[3], self.rotation)
+        write!(f, "(image_name: {}, x: {}, y: {}, scale: {}, scale_color: {}, {}, {}, {}, rotation: {}, border_width: {}, border_color: ({}, {}, {}, {}))",
+        self.image_name, self.position[0], self.position[1], self.scale, self.scale_color[0],
+        self.scale_color[1], self.scale_color[2], self.scale_color[3],
+        self.rotation,
+        self.border_width,
+        self.border_color[0], self.border_color[1], self.border_color[2], self.border_color[3]
+        )
     }
 }
 
@@ -436,6 +444,7 @@ fn load_slideshow_from_file(full_path: String, slide_show: &mut SlideShow) -> st
                         };
                         vec_slides[slide_index - 1].images.push(slide_image);
                         */
+                        println!("slide_image: {}", slide_image);
                         vec_slides[slide_index - 1].images.push(slide_image);
                     },
                     "load_image" => {
@@ -761,7 +770,7 @@ fn parse_image_properties(mut command_list: Vec<String>) -> SlideImage
                 let border_width : f32 = command_list[0].parse().unwrap();
                 command_list.remove(0);
                 logprint("parse_image_properties", 0, &format!("border_with not implemented: {}", border_width));
-                // slide_image.border_width = border_width;
+                slide_image.border_width = border_width;
             },
             "border_color" => {
                 let (mut r, mut g, mut b, mut a) = (1.0, 1.0, 1.0, 1.0);
@@ -801,7 +810,7 @@ fn parse_image_properties(mut command_list: Vec<String>) -> SlideImage
                     }
                 }
                 logprint("parse_image_properties", 0, &format!("border_color not implemented: ({}, {}, {}, {})", r, g, b, a));
-                // slide_image.border_color = [r, g, b, a];
+                slide_image.border_color = [r, g, b, a];
             },
             "scale_color" => {
                 let (mut r, mut g, mut b, mut a) = (1.0, 1.0, 1.0, 1.0);
