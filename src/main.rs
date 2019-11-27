@@ -134,13 +134,18 @@ impl ggez::event::EventHandler for State {
                 );
 
 
+            // start image_border
             // for actual stuff check this: https://stackoverflow.com/a/2259502
             let border_width = 5.0;
-            let x1 = x - border_width;
-            let y1 = y - border_width;
-            let x2 = x + border_width + (image.width() as f32 * scale);
-            let y2 = y - border_width;
+            // let x1 = x - border_width;
+            // let y1 = y - border_width;
+            // let x2 = x + border_width + (image.width() as f32 * scale);
+            // let y2 = y - border_width;
 
+            let x1 = x;
+            let y1 = y;
+            let x2 = x + (image.width() as f32 * scale);
+            let y2 = y;
             /*
             // we are rotating (x2, y2) about (x1, y1)
             let angle:f32 = 10.0;//(slide_image.rotation * 1.0) * 57.298;
@@ -149,13 +154,25 @@ impl ggez::event::EventHandler for State {
             */
             let new_point = rotate_point(mint::Point2 {x: x2, y: y2},
                                          mint::Point2 {x: x1, y: y1},
-                                         180.0+10.0
+                                         (-10.0) * (PI / 180.0) // converting to radians here for some reason?
                                         );
             let line = draw::load_line(ctx,
                                        x1, y1,
                                        new_point.x, new_point.y,
                                        border_width, 1.0, 1.0, 1.0, 1.0);
             graphics::draw(ctx, &line, graphics::DrawParam::new());
+            // end image_border
+            let x3 = x;
+            let y3 = y + (image.height() as f32 * scale);
+            let new_point_2 = rotate_point(mint::Point2 {x: x3, y: y3},
+                                         mint::Point2 {x: x1, y: y1},
+                                         (-10.0) * (PI / 180.0) // converting to radians here for some reason?
+                                        );
+            let line_2 = draw::load_line(ctx,
+                                       x1, y1,
+                                       new_point_2.x, new_point_2.y,
+                                       border_width, 1.0, 1.0, 1.0, 1.0);
+            graphics::draw(ctx, &line_2, graphics::DrawParam::new());
             /*
             if slide_image.border_width
             {
@@ -379,21 +396,6 @@ fn my_hotloader_callback()
 }
 */
 
-fn clamp_usize(num: usize, min: usize, max: usize) -> usize
-{
-    if num < min
-    {
-        return min;
-    }
-
-    if num > max
-    {
-        return max;
-    }
-
-    return num;
-}
-
 // TODO: Move it to a new file maybe
 fn logprint(context: &str, log_type: u8, description: &str)
 {
@@ -426,4 +428,33 @@ fn rotate_point(mut point: mint::Point2<f32>, center: mint::Point2<f32>, angle: 
     point.y = ynew + center.y;
 
     return point;
+}
+
+fn clamp_usize(num: usize, min: usize, max: usize) -> usize
+{
+    if num < min
+    {
+        return min;
+    }
+
+    if num > max
+    {
+        return max;
+    }
+
+    return num;
+}
+
+// draw_rotated_line
+
+fn draw_rotated_line(ctx: &mut Context, start: mint::Point2<f32>, dest: mint::Point2<f32>, rotation: f32, border_width: f32)
+{
+    let rotated_point = rotate_point(start, dest,
+                                   (rotation * (PI / 180.0)) // converting to radians here for some reason?
+                                  );
+    let line = draw::load_line(ctx,
+                               start.x, start.y,
+                               rotated_point.x, rotated_point.y,
+                               border_width, 1.0, 1.0, 1.0, 1.0);
+    graphics::draw(ctx, &line, graphics::DrawParam::new());
 }
