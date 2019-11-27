@@ -113,6 +113,11 @@ impl ggez::event::EventHandler for State {
         // TODO: Use this for text rendering:
         // https://github.com/ggez/ggez/blob/master/examples/text.rs
 
+        // TODO: Should we draw 4 lines with border_width instead?
+        // let rect = draw::load_rectangle(ctx);
+        // graphics::draw(ctx, &rect, graphics::DrawParam::new());
+
+
         for slide_image in &current_slide.images {
             let image_name = &slide_image.image_name;
             let image = &self.asset_name_to_image[image_name];
@@ -127,6 +132,41 @@ impl ggez::event::EventHandler for State {
                 slide_image.scale_color[2],
                 slide_image.scale_color[3],
                 );
+
+
+            // for actual stuff check this: https://stackoverflow.com/a/2259502
+            let border_width = 5.0;
+            let x1 = x - border_width;
+            let y1 = y - border_width;
+            let x2 = x + border_width + (image.width() as f32 * scale);
+            let y2 = y - border_width;
+
+            /*
+            // we are rotating (x2, y2) about (x1, y1)
+            let angle:f32 = 10.0;//(slide_image.rotation * 1.0) * 57.298;
+            let xx = (x2 * angle.cos()) - (y2 * angle.sin());
+            let yy = (x2 * angle.sin()) + (y2 * angle.cos());
+            */
+            let new_point = rotate_point(mint::Point2 {x: x2, y: y2},
+                                         mint::Point2 {x: x1, y: y1},
+                                         180.0+10.0
+                                        );
+            let line = draw::load_line(ctx,
+                                       x1, y1,
+                                       new_point.x, new_point.y,
+                                       border_width, 1.0, 1.0, 1.0, 1.0);
+            graphics::draw(ctx, &line, graphics::DrawParam::new());
+            /*
+            if slide_image.border_width
+            {
+                let border_width = 10.0;
+                let border_height = 10.0;
+                // TODO: Should we draw 4 lines with border_width instead?
+                let rect = draw::load_rectangle(ctx, x - border_width, y - border_height, (image.width() as f32 * scale + (2.0 * border_width)), (image.height() as f32 * scale + (2.0 * border_height)), 1.0, 1.0, 1.0, 1.0);
+                // graphics::draw(ctx, &rect, graphics::DrawParam::new().rotation(slide_image.rotation * -1.0));
+                graphics::draw(ctx, &rect, graphics::DrawParam::new());
+            }
+            */
 
             ggez::graphics::draw(ctx, image,
                                  drawparams
@@ -202,16 +242,6 @@ impl ggez::event::EventHandler for State {
         println!("dt = {}ns", self.dt.subsec_nanos());
         // println!("{} dt = {}ns", text, self.dt.subsec_nanos());
         */
-
-        // test: Draw a rectangle
-        // move to draw.rs
-        // let rect = ggez::graphics::Rect {x: 0.0, y: 0.0, w: 50.0, h: 50.0};
-        // let color = graphics::Color::new(0.0, 0.0, 0.0, 1.0);
-        // let draw_mode :graphics::DrawMode = graphics::DrawMode::Fill(graphics::FillOptions::default());
-        // let mesh: graphics::Mesh = ggez::graphics::Mesh::new_rectangle(ctx, draw_mode, rect, color).unwrap();
-        let rect = draw::load_rectangle(ctx);
-        graphics::draw(ctx, &rect, graphics::DrawParam::new());
-
         graphics::present(ctx)?;
         timer::yield_now();
 
@@ -377,4 +407,23 @@ fn logprint(context: &str, log_type: u8, description: &str)
         log_type_str = "ERROR";
     }
     println!("[{}] [{}] {}", context, log_type_str, description);
+}
+
+// math
+
+fn rotate_point(mut point: mint::Point2<f32>, center: mint::Point2<f32>, angle: f32) -> mint::Point2<f32>
+{
+    let sin = angle.sin();
+    let cos = angle.cos();
+
+    point.x = point.x - center.x;
+    point.y = point.y - center.y;
+
+    let xnew = (point.x * cos) - (point.y * sin);
+    let ynew = (point.x * sin) + (point.y * cos);
+
+    point.x = xnew + center.x;
+    point.y = ynew + center.y;
+
+    return point;
 }

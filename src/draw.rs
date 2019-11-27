@@ -1,12 +1,23 @@
 use ggez::Context;
 use ggez::*;
 
-pub fn load_rectangle(ctx: &mut Context) -> ggez::graphics::Mesh
+pub fn load_rectangle(ctx: &mut Context, x: f32, y: f32, w: f32, h: f32, r: f32, g: f32, b: f32, a: f32) -> ggez::graphics::Mesh
 {
-    let rect = ggez::graphics::Rect {x: 0.0, y: 0.0, w: 50.0, h: 50.0};
-    let color = graphics::Color::new(0.0, 0.0, 0.0, 1.0);
+    let mut rect = ggez::graphics::Rect {x: x, y: y, w: w, h: h};
+    // rect.rotate(-1.0);
+    let color = graphics::Color::new(r, g, b, a);
     let draw_mode :graphics::DrawMode = graphics::DrawMode::Fill(graphics::FillOptions::default());
     let mesh: graphics::Mesh = ggez::graphics::Mesh::new_rectangle(ctx, draw_mode, rect, color).unwrap();
+
+    return mesh;
+}
+
+pub fn load_line(ctx: &mut Context, x_from: f32, y_from: f32, x_to: f32, y_to: f32, w: f32, r: f32, g: f32, b: f32, a: f32) -> ggez::graphics::Mesh
+{
+    let color = graphics::Color::new(r, g, b, a);
+    // mint::Point2 {x: x, y: y};
+    let points = [mint::Point2 {x: x_from, y: y_from}, mint::Point2 {x: x_to, y: y_to}];
+    let mesh: graphics::Mesh = ggez::graphics::Mesh::new_line(ctx, &points, w, color).unwrap();
 
     return mesh;
 }
