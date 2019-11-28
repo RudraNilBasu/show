@@ -56,6 +56,10 @@ struct SlideShow
     style_table:                   HashMap<String, SlideText>,
     slide_name_to_vec_id:          HashMap<String, usize>,
     // slide_name_table:              HashMap<String, Slide>,
+
+    aspect_ratio_set_by_user: bool,
+    aspect_ratio_x: f32,
+    aspect_ratio_y: f32,
 }
 
 #[derive(Copy, Clone)]
@@ -314,10 +318,43 @@ fn load_slideshow_from_file(full_path: String, slide_show: &mut SlideShow) -> st
                         let (success, color) = read_color_alpha_optional(&mut cmd_list[2..].to_vec());
                         current_text_state.text_color = color;
                     },
+                    "aspect" => {
+                        if slide_show.aspect_ratio_set_by_user
+                        {
+                            logprint("int_slideshow", 1, &format!("Aspect ratio already set by user"));
+                            continue;
+                        }
+
+                        if cmd_list.len() > 4
+                        {
+                            logprint("int_slideshow", 1, &format!("Junk at end of line: {}", line_number));
+                            continue;
+                        }
+
+                        let ax: f32 = cmd_list[2].parse().unwrap();
+
+                        if ax <= 0.0
+                        {
+                            logprint("int_slideshow", 1, &format!("Invalid value of Aspect ratio"));
+                            continue;
+                        }
+
+                        let ay: f32 = cmd_list[3].parse().unwrap();
+
+                        if ay <= 0.0
+                        {
+                            logprint("int_slideshow", 1, &format!("Invalid value of Aspect ratio"));
+                            continue;
+                        }
+
+                        // aspect ratio = 0 || < 0 check
+                        slide_show.aspect_ratio_set_by_user = true;
+                        slide_show.aspect_ratio_x = ax;
+                        slide_show.aspect_ratio_y = ay;
+                    },
                     "size" => {
                         if !check_text_property(&vec_slides, &defining_style_name, line_number) { continue; }
 
-                        // TODO: font_size <= 0
                         current_text_state.font_size = cmd_list[2].parse().unwrap();
                         if (current_text_state.font_size <= 0)
                         {
@@ -444,7 +481,6 @@ fn load_slideshow_from_file(full_path: String, slide_show: &mut SlideShow) -> st
                         };
                         vec_slides[slide_index - 1].images.push(slide_image);
                         */
-                        println!("slide_image: {}", slide_image);
                         vec_slides[slide_index - 1].images.push(slide_image);
                     },
                     "load_image" => {
@@ -629,14 +665,15 @@ fn load_slideshow_from_file(full_path: String, slide_show: &mut SlideShow) -> st
 fn init_slideshow() -> SlideShow
 {
     let mut vec_slides = Vec::new();
-    // let mut all_vec_slides = Vec::new();
     let mut slide_show = SlideShow {
         slides: vec_slides,
-        // all_slides: all_vec_slides,
         font_short_name_to_asset_name: HashMap::new(),
         texture_name_table: HashMap::new(),
         style_table: HashMap::new(),
         slide_name_to_vec_id: HashMap::new(),
+        aspect_ratio_set_by_user: false,
+        aspect_ratio_x: 16.0,
+        aspect_ratio_y: 9.0,
     };
 
     load_slideshow_from_file(SHOW_PATH.to_string(), &mut slide_show);
