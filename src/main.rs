@@ -134,9 +134,12 @@ impl ggez::event::EventHandler for State {
                 );
 
 
+            if slide_image.border_width != 0.0
+            {
             // start image_border
             // for actual stuff check this: https://stackoverflow.com/a/2259502
-            let border_width = 5.0;
+            let border_width = slide_image.border_width;
+            let border_color = slide_image.border_color;
             let border_rotation = -1.0 * slide_image.rotation;
             // let x1 = x - border_width;
             // let y1 = y - border_width;
@@ -164,24 +167,24 @@ impl ggez::event::EventHandler for State {
             let line = draw::load_line_v2(ctx,
                                           rotate_point(p2, p3, border_rotation),
                                           rotate_point(p3, p3, border_rotation),
-                                          border_width, 1.0, 1.0, 1.0, 1.0);
+                                          border_width, border_color);
             graphics::draw(ctx, &line, graphics::DrawParam::new());
 
             let line_2 = draw::load_line_v2(ctx,
                                           rotate_point(p3, p3, border_rotation),
                                           rotate_point(p0, p3, border_rotation),
-                                          border_width, 1.0, 1.0, 1.0, 1.0);
+                                          border_width, border_color);
             graphics::draw(ctx, &line_2, graphics::DrawParam::new());
 
             let line_3 = draw::load_line_v2(ctx,
                                        rotate_point(p0, p3, border_rotation),
                                        rotate_point(p1, p3, border_rotation),
-                                       border_width, 1.0, 1.0, 1.0, 1.0);
+                                       border_width, border_color);
             graphics::draw(ctx, &line_3, graphics::DrawParam::new());
             let line_4 = draw::load_line_v2(ctx,
                                        rotate_point(p1, p3, border_rotation),
                                        rotate_point(p2, p3, border_rotation),
-                                       border_width, 1.0, 1.0, 1.0, 1.0);
+                                       border_width, border_color);
             graphics::draw(ctx, &line_4, graphics::DrawParam::new());
             // end image_border
             /*
@@ -195,6 +198,7 @@ impl ggez::event::EventHandler for State {
                 graphics::draw(ctx, &rect, graphics::DrawParam::new());
             }
             */
+            }
 
             ggez::graphics::draw(ctx, image,
                                  drawparams

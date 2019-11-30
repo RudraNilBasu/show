@@ -347,7 +347,6 @@ fn load_slideshow_from_file(full_path: String, slide_show: &mut SlideShow) -> st
                             continue;
                         }
 
-                        // aspect ratio = 0 || < 0 check
                         slide_show.aspect_ratio_set_by_user = true;
                         slide_show.aspect_ratio_x = ax;
                         slide_show.aspect_ratio_y = ay;
@@ -806,7 +805,6 @@ fn parse_image_properties(mut command_list: Vec<String>) -> SlideImage
                 }
                 let border_width : f32 = command_list[0].parse().unwrap();
                 command_list.remove(0);
-                logprint("parse_image_properties", 0, &format!("border_with not implemented: {}", border_width));
                 slide_image.border_width = border_width;
             },
             "border_color" => {
@@ -846,7 +844,6 @@ fn parse_image_properties(mut command_list: Vec<String>) -> SlideImage
                         command_list.remove(0);
                     }
                 }
-                logprint("parse_image_properties", 0, &format!("border_color not implemented: ({}, {}, {}, {})", r, g, b, a));
                 slide_image.border_color = [r, g, b, a];
             },
             "scale_color" => {
