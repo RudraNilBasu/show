@@ -137,42 +137,53 @@ impl ggez::event::EventHandler for State {
             // start image_border
             // for actual stuff check this: https://stackoverflow.com/a/2259502
             let border_width = 5.0;
+            let border_rotation = slide_image.rotation;
             // let x1 = x - border_width;
             // let y1 = y - border_width;
             // let x2 = x + border_width + (image.width() as f32 * scale);
             // let y2 = y - border_width;
 
-            let x1 = x;
-            let y1 = y;
-            let x2 = x + (image.width() as f32 * scale);
-            let y2 = y;
+            // top line
+            let p0 = mint::Point2 {x: x, y: y + (image.height() as f32 * scale)};
+            let p1 = mint::Point2 {x: x + (image.width() as f32 * scale), y: y + (image.height() as f32 * scale)};
+            let p2 = mint::Point2 {x: x + (image.width() as f32 * scale), y: y };
+            let p3 = mint::Point2 {x: x, y: y};
+            //
+            // P3------P2
+            // |        |
+            // |        |
+            // |        |
+            // |        |
+            // P0------P1
             /*
             // we are rotating (x2, y2) about (x1, y1)
             let angle:f32 = 10.0;//(slide_image.rotation * 1.0) * 57.298;
             let xx = (x2 * angle.cos()) - (y2 * angle.sin());
             let yy = (x2 * angle.sin()) + (y2 * angle.cos());
             */
-            let new_point = rotate_point(mint::Point2 {x: x2, y: y2},
-                                         mint::Point2 {x: x1, y: y1},
-                                         (-10.0) * (PI / 180.0) // converting to radians here for some reason?
-                                        );
-            let line = draw::load_line(ctx,
-                                       x1, y1,
-                                       new_point.x, new_point.y,
-                                       border_width, 1.0, 1.0, 1.0, 1.0);
+            let line = draw::load_line_v2(ctx,
+                                          rotate_point(p2, p3, (-1.0 * border_rotation * (PI / 180.0))),
+                                          rotate_point(p3, p3, (-1.0 * border_rotation * (PI / 180.0))),
+                                          border_width, 1.0, 1.0, 1.0, 1.0);
             graphics::draw(ctx, &line, graphics::DrawParam::new());
-            // end image_border
-            let x3 = x;
-            let y3 = y + (image.height() as f32 * scale);
-            let new_point_2 = rotate_point(mint::Point2 {x: x3, y: y3},
-                                         mint::Point2 {x: x1, y: y1},
-                                         (-10.0) * (PI / 180.0) // converting to radians here for some reason?
-                                        );
-            let line_2 = draw::load_line(ctx,
-                                       x1, y1,
-                                       new_point_2.x, new_point_2.y,
-                                       border_width, 1.0, 1.0, 1.0, 1.0);
+
+            let line_2 = draw::load_line_v2(ctx,
+                                          rotate_point(p3, p3, (-1.0 * border_rotation * (PI / 180.0))),
+                                          rotate_point(p0, p3, (-1.0 * border_rotation * (PI / 180.0))),
+                                          border_width, 1.0, 1.0, 1.0, 1.0);
             graphics::draw(ctx, &line_2, graphics::DrawParam::new());
+
+            let line_3 = draw::load_line_v2(ctx,
+                                       rotate_point(p0, p3, (-1.0 * border_rotation * (PI / 180.0))),
+                                       rotate_point(p1, p3, (-1.0 * border_rotation * (PI / 180.0))),
+                                       border_width, 1.0, 1.0, 1.0, 1.0);
+            graphics::draw(ctx, &line_3, graphics::DrawParam::new());
+            let line_4 = draw::load_line_v2(ctx,
+                                       rotate_point(p1, p3, (-1.0 * border_rotation * (PI / 180.0))),
+                                       rotate_point(p2, p3, (-1.0 * border_rotation * (PI / 180.0))),
+                                       border_width, 1.0, 1.0, 1.0, 1.0);
+            graphics::draw(ctx, &line_4, graphics::DrawParam::new());
+            // end image_border
             /*
             if slide_image.border_width
             {

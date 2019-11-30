@@ -22,6 +22,15 @@ pub fn load_line(ctx: &mut Context, x_from: f32, y_from: f32, x_to: f32, y_to: f
     return mesh;
 }
 
+pub fn load_line_v2(ctx: &mut Context, from: mint::Point2<f32>, to: mint::Point2<f32>, w: f32, r: f32, g: f32, b: f32, a: f32) -> ggez::graphics::Mesh
+{
+    let color = graphics::Color::new(r, g, b, a);
+    let points = [from, to];
+    let mesh: graphics::Mesh = ggez::graphics::Mesh::new_line(ctx, &points, w, color).unwrap();
+
+    return mesh;
+}
+
 pub fn load_font(ctx: &mut Context, font_filename: &str) -> ggez::graphics::Font
 {
     let mut font = ggez::graphics::Font::default();
