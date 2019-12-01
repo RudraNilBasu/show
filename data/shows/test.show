@@ -11,8 +11,9 @@
 # Image declarations
 # ----------------------------------------
 
-: load_image game_1        one_at_a_time.png
-: load_image the-witness   the-witness.jpg
+: load_image game_1            one_at_a_time.png
+: load_image the-witness       the-witness.jpg
+: load_image death-stranding   death_stranding.jpg
 
 # ----------------------------------------
 # Style declarations
@@ -26,6 +27,7 @@
 :       justify right
 : end_style
 
+: aspect 16 9
 # ----------------------------------------
 # Template Slide declarations
 # ----------------------------------------
@@ -69,9 +71,15 @@ July 10, 2019
 # ----------------------------------------
 
 : slide
+: image death-stranding scale 55
+
+# ----------------------------------------
+
+: slide
 : background .05 .05 .05 1
+: background .5 .05 .05 1
 : image the-witness pos 20 20 scale 10
-: image the-witness pos 60 60 scale 10 rotation 10
+: image the-witness pos 60 60 scale 10 rotation 0 border_width 10 border_color .7 .7 .7 .1
 
 
 # ----------------------------------------

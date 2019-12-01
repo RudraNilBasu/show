@@ -8,6 +8,8 @@ use ggez::input::keyboard::KeyMods;
 use std::time::{Duration, SystemTime};
 use std::fs;
 use std::cmp;
+use std::env;
+use std::path;
 
 mod draw;
 // mod slides;
@@ -352,6 +354,21 @@ impl ggez::event::EventHandler for State {
 
 fn main()
 {
+    let mut resource_dir = if let Ok(manifest_dir) = env::var("CARGO_MANIFEST_DIR")
+    {
+        let mut path = path::PathBuf::from(manifest_dir);
+        path.push("run_tree");
+        path
+    }
+    else
+    {
+        path::PathBuf::from("./run_tree")
+    };
+
+    let mut font_dir = resource_dir.clone();
+    font_dir.push("fonts");
+    let mut images_dir = resource_dir.clone();
+    images_dir.push("images");
     /*
     // NOTE: Probably a hacky way to change the default window title
     let mut window_setup = ggez::conf::WindowSetup::default();
@@ -379,6 +396,7 @@ fn main()
     // let (ref mut ctx, ref mut event_loop) = ContextBuilder::new("show", "Rudra Nil Basu").conf(c).build().unwrap();
     */
     let (ref mut ctx, ref mut event_loop) = ContextBuilder::new("show", "Rudra Nil Basu")
+        .add_resource_path(font_dir).add_resource_path(images_dir)
         .window_setup(ggez::conf::WindowSetup::default().title("Untitled :: Show"))
         .window_mode(ggez::conf::WindowMode::default().dimensions(WINDOW_X, WINDOW_Y).resizable(false)).build().unwrap();
 
