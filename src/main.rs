@@ -136,8 +136,8 @@ impl ggez::event::EventHandler for State {
 
             if slide_image.border_width != 0.0
             {
-            // start image_border
-            // for actual stuff check this: https://stackoverflow.com/a/2259502
+                // start image_border
+                // for actual stuff check this: https://stackoverflow.com/a/2259502
                 let border_width = slide_image.border_width;
                 let border_color = slide_image.border_color;
                 let border_rotation = -1.0 * slide_image.rotation;
@@ -164,6 +164,7 @@ impl ggez::event::EventHandler for State {
                 let xx = (x2 * angle.cos()) - (y2 * angle.sin());
                 let yy = (x2 * angle.sin()) + (y2 * angle.cos());
                 */
+                /*
                 let line = draw::load_line_v2(ctx,
                                               rotate_point(p2, p3, border_rotation),
                                               rotate_point(p3, p3, border_rotation),
@@ -186,6 +187,11 @@ impl ggez::event::EventHandler for State {
                                                 rotate_point(p2, p3, border_rotation),
                                                 border_width, border_color);
                 graphics::draw(ctx, &line_4, graphics::DrawParam::new());
+                */
+                draw_line(ctx, p2, p3, p3, border_rotation, border_width, border_color);
+                draw_line(ctx, p3, p0, p3, border_rotation, border_width, border_color);
+                draw_line(ctx, p0, p1, p3, border_rotation, border_width, border_color);
+                draw_line(ctx, p1, p2, p3, border_rotation, border_width, border_color);
                 // end image_border
                 /*
                    if slide_image.border_width
@@ -471,5 +477,15 @@ fn draw_rotated_line(ctx: &mut Context, start: mint::Point2<f32>, dest: mint::Po
                                start.x, start.y,
                                rotated_point.x, rotated_point.y,
                                border_width, 1.0, 1.0, 1.0, 1.0);
+    graphics::draw(ctx, &line, graphics::DrawParam::new());
+}
+
+fn draw_line(ctx: &mut Context, from: mint::Point2<f32>, to: mint::Point2<f32>, rotate_about: mint::Point2<f32>, border_rotation: f32, border_width: f32, border_color: [f32; 4])
+{
+
+    let line = draw::load_line_v2(ctx,
+                                  rotate_point(from, rotate_about, border_rotation),
+                                  rotate_point(to, rotate_about, border_rotation),
+                                  border_width, border_color);
     graphics::draw(ctx, &line, graphics::DrawParam::new());
 }
