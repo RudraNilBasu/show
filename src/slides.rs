@@ -31,7 +31,7 @@ struct SlideImage
     scale: f32,
     border_color: [f32; 4],
     border_width: f32,
-    rotation: f32, // this is in radian
+    rotation: f32, // this stored as radian
 }
 
 #[derive(Clone)]
@@ -56,6 +56,7 @@ struct SlideShow
     style_table:                   HashMap<String, SlideText>,
     slide_name_to_vec_id:          HashMap<String, usize>,
     // slide_name_table:              HashMap<String, Slide>,
+    variables_table:               HashMap<String, f32>,
 
     aspect_ratio_set_by_user: bool,
     aspect_ratio_x: f32,
@@ -438,48 +439,6 @@ fn load_slideshow_from_file(full_path: String, slide_show: &mut SlideShow) -> st
                         let mut slide_image = parse_image_properties(cmd_list.clone());
                         slide_image.image_name = asset_name;
 
-                        /*
-                        // get x coordinate
-                        if (cmd_list.len() == 3)
-                        {
-                            logprint("load_slideshow", 1, &format!("image: x_coordinate not provided"));
-                            continue;
-                        }
-
-                        let x_coordinate : f32 = cmd_list[3].parse().unwrap();
-
-                        // get y coordinate
-                        if (cmd_list.len() == 4)
-                        {
-                            logprint("load_slideshow", 1, &format!("image: y_coordinate not provided"));
-                            continue;
-                        }
-
-                        let y_coordinate : f32 = cmd_list[4].parse().unwrap();
-
-                        // TODO: make optional?
-                        // get scale
-                        if (cmd_list.len() == 5)
-                        {
-                            logprint("load_slideshow", 1, &format!("image: scale not provided"));
-                            continue;
-                        }
-
-                        let scale : f32 = cmd_list[5].parse().unwrap();
-
-                        // Junk at end of line check
-                        if cmd_list.len() > 6
-                        {
-                            logprint("load_slideshow", 1, &format!("Junk at end of line: {}", line_number));
-                        }
-
-                        let slide_image: SlideImage = SlideImage {
-                            image_name: asset_name,
-                            position: [x_coordinate, y_coordinate],
-                            scale: scale,
-                        };
-                        vec_slides[slide_index - 1].images.push(slide_image);
-                        */
                         vec_slides[slide_index - 1].images.push(slide_image);
                     },
                     "load_image" => {
@@ -489,7 +448,7 @@ fn load_slideshow_from_file(full_path: String, slide_show: &mut SlideShow) -> st
                         if slide_show.texture_name_table.contains_key(short_name)
                         {
                             let desc = format!("line {}: Re-declaration of image: {}", line_number, short_name);
-                            logprint("declare_font", 1, &desc);
+                            logprint("load_image", 1, &desc);
                             continue;
                         }
                         // TODO: Load and save the font in the MainState?
@@ -640,6 +599,40 @@ fn load_slideshow_from_file(full_path: String, slide_show: &mut SlideShow) -> st
                         }
                         // let slide = vec_slides[]
                     },
+                    "var" => {
+                        if cmd_list.len() != 4
+                        {
+                            logprint("init_slideshow", 1, &format!("Line: {}, wrong number of args, `usage: : var 50.0`", line_number));
+                        }
+
+                        let name = &cmd_list[2];
+
+                        if slide_show.variables_table.contains_key(name)
+                        {
+                            logprint("init_slideshow", 1, &format!("Line: {}: Attempt to re-declare variable {}.", line_number, name));
+                            continue;
+                        }
+
+                        let value:f32;
+
+                        if cmd_list[3].parse::<f32>().is_ok()
+                        {
+                            value = cmd_list[3].parse().unwrap();
+                        }
+                        else
+                        {
+                            logprint("init_slideshow", 1, &format!("Line: {}: Unknown value provided for variable {}. Accepted ones are: (float)", line_number, name));
+                            continue;
+                        }
+
+                        slide_show.variables_table.insert(name.to_string(), value);
+                        /*
+                         * TODO: Delete
+                        println!("sda: {:?}", string_to_float(slide_show, "$x0".to_string()));
+                        println!("sda: {:?}", string_to_float(slide_show, "$x1".to_string()));
+                        println!("sda: {:?}", string_to_float(slide_show, ".1".to_string()));
+                        */
+                    },
                     _ => {
                         logprint("load_slideshow", 1, &format!("Command not implemented: {}", cmd_list[1]));
                     },
@@ -670,6 +663,7 @@ fn init_slideshow() -> SlideShow
         texture_name_table: HashMap::new(),
         style_table: HashMap::new(),
         slide_name_to_vec_id: HashMap::new(),
+        variables_table: HashMap::new(),
         aspect_ratio_set_by_user: false,
         aspect_ratio_x: 16.0,
         aspect_ratio_y: 9.0,
@@ -939,6 +933,41 @@ fn parse_image_properties(mut command_list: Vec<String>) -> SlideImage
         }
     }
     return slide_image;
+}
+
+fn string_to_float(show: &mut SlideShow, value_string: String) -> Result<f32, String>
+{
+    let value: f32;
+    if value_string.starts_with('$')
+    {
+        let variable_name = &value_string[1..];
+        // TODO: Check not contains_key
+        if show.variables_table.contains_key(variable_name)
+        {
+            value = show.variables_table[variable_name];
+        }
+        else
+        {
+            let err = format!("variable not declared: {}", variable_name);
+            logprint("string_to_float", 1, &err);
+            return Err(err);
+        }
+        // return Err(format!("Unable to parse value: {}", new_string));
+    }
+    else
+    {
+        if value_string.parse::<f32>().is_ok()
+        {
+            value = value_string.parse().unwrap();
+        }
+        else
+        {
+            let err = format!("Failed to parse string to float: {}", value_string);
+            logprint("string_to_float", 1, &err);
+            return Err(err);
+        }
+    }
+    Ok(value)
 }
 
 /*
