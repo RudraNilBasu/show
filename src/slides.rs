@@ -436,7 +436,7 @@ fn load_slideshow_from_file(full_path: String, slide_show: &mut SlideShow) -> st
 
                         let asset_name = slide_show.texture_name_table[use_image_name].clone();
 
-                        let mut slide_image = parse_image_properties(cmd_list.clone());
+                        let mut slide_image = parse_image_properties(slide_show, cmd_list.clone());
                         slide_image.image_name = asset_name;
 
                         vec_slides[slide_index - 1].images.push(slide_image);
@@ -749,7 +749,7 @@ fn add_line_to_slide(vec_slides: &mut Vec<Slide>, slide_index: usize, mut curren
     return current_text_state;
 }
 
-fn parse_image_properties(mut command_list: Vec<String>) -> SlideImage
+fn parse_image_properties(show: &mut SlideShow, mut command_list: Vec<String>) -> SlideImage
 {
     let mut slide_image: SlideImage = Default::default();
 
@@ -771,7 +771,14 @@ fn parse_image_properties(mut command_list: Vec<String>) -> SlideImage
                 {
                     logprint("load_slideshow", 1, &format!("image: x_coordinate not provided"));
                 }
-                let x_coordinate : f32 = command_list[0].parse().unwrap();
+
+                let mut result = string_to_float(show, command_list[0].clone());
+                if !result.is_ok()
+                {
+                    logprint("image_parse", 1, &format!("X coord not invalid"));
+                    continue;
+                }
+                let x_coordinate : f32 = result.unwrap();
                 command_list.remove(0);
 
                 // y coordinate
@@ -779,7 +786,12 @@ fn parse_image_properties(mut command_list: Vec<String>) -> SlideImage
                 {
                     logprint("load_slideshow", 1, &format!("image: y_coordinate not provided"));
                 }
-                let y_coordinate : f32 = command_list[0].parse().unwrap();
+                result = string_to_float(show, command_list[0].clone());
+                if !result.is_ok()
+                {
+                    continue;
+                }
+                let y_coordinate : f32 = result.unwrap();
                 command_list.remove(0);
                 slide_image.position = [x_coordinate, y_coordinate];
             },
@@ -788,18 +800,23 @@ fn parse_image_properties(mut command_list: Vec<String>) -> SlideImage
                 {
                     logprint("load_slideshow", 1, &format!("image: scale value not provided"));
                 }
-                let scale : f32 = command_list[0].parse().unwrap();
+
+                if let Ok(scale) = string_to_float(show, command_list[0].clone())
+                {
+                    slide_image.scale = scale;
+                }
                 command_list.remove(0);
-                slide_image.scale = scale;
             },
             "border_width" => {
                 if command_list.len() == 0
                 {
                     logprint("load_slideshow", 1, &format!("image: scale value not provided"));
                 }
-                let border_width : f32 = command_list[0].parse().unwrap();
+                if let Ok(border_width) = string_to_float(show, command_list[0].clone())
+                {
+                    slide_image.border_width = border_width;
+                }
                 command_list.remove(0);
-                slide_image.border_width = border_width;
             },
             "border_color" => {
                 let (mut r, mut g, mut b, mut a) = (1.0, 1.0, 1.0, 1.0);
@@ -809,7 +826,14 @@ fn parse_image_properties(mut command_list: Vec<String>) -> SlideImage
                 {
                     logprint("load_slideshow", 1, &format!("image: color r not provided"));
                 }
-                r = command_list[0].parse().unwrap();
+
+                let mut result = string_to_float(show, command_list[0].clone());
+                if !result.is_ok()
+                {
+                    logprint("image_parse", 1, &format!("R value not provided"));
+                    continue;
+                }
+                r = result.unwrap();
                 command_list.remove(0);
 
                 // g
@@ -817,7 +841,14 @@ fn parse_image_properties(mut command_list: Vec<String>) -> SlideImage
                 {
                     logprint("load_slideshow", 1, &format!("image: color g not provided"));
                 }
-                g = command_list[0].parse().unwrap();
+
+                result = string_to_float(show, command_list[0].clone());
+                if !result.is_ok()
+                {
+                    logprint("image_parse", 1, &format!("G value not provided"));
+                    continue;
+                }
+                g = result.unwrap();
                 command_list.remove(0);
 
                 // b
@@ -825,7 +856,14 @@ fn parse_image_properties(mut command_list: Vec<String>) -> SlideImage
                 {
                     logprint("load_slideshow", 1, &format!("image: color b not provided"));
                 }
-                b = command_list[0].parse().unwrap();
+
+                result = string_to_float(show, command_list[0].clone());
+                if !result.is_ok()
+                {
+                    logprint("image_parse", 1, &format!("B value not provided"));
+                    continue;
+                }
+                b = result.unwrap();
                 command_list.remove(0);
 
                 // alpha
@@ -834,7 +872,7 @@ fn parse_image_properties(mut command_list: Vec<String>) -> SlideImage
                     let alpha_present = command_list[0].parse::<f32>().is_ok();
                     if alpha_present
                     {
-                        a = command_list[0].parse().unwrap();
+                        a = string_to_float(show, command_list[0].clone()).unwrap();
                         command_list.remove(0);
                     }
                 }
@@ -848,7 +886,14 @@ fn parse_image_properties(mut command_list: Vec<String>) -> SlideImage
                 {
                     logprint("load_slideshow", 1, &format!("image: color r not provided"));
                 }
-                r = command_list[0].parse().unwrap();
+
+                let mut result = string_to_float(show, command_list[0].clone());
+                if !result.is_ok()
+                {
+                    logprint("image_parse", 1, &format!("R value not provided"));
+                    continue;
+                }
+                r = result.unwrap();
                 command_list.remove(0);
 
                 // g
@@ -856,7 +901,14 @@ fn parse_image_properties(mut command_list: Vec<String>) -> SlideImage
                 {
                     logprint("load_slideshow", 1, &format!("image: color g not provided"));
                 }
-                g = command_list[0].parse().unwrap();
+
+                result = string_to_float(show, command_list[0].clone());
+                if !result.is_ok()
+                {
+                    logprint("image_parse", 1, &format!("G value not provided"));
+                    continue;
+                }
+                g = result.unwrap();
                 command_list.remove(0);
 
                 // b
@@ -864,7 +916,14 @@ fn parse_image_properties(mut command_list: Vec<String>) -> SlideImage
                 {
                     logprint("load_slideshow", 1, &format!("image: color b not provided"));
                 }
-                b = command_list[0].parse().unwrap();
+
+                result = string_to_float(show, command_list[0].clone());
+                if !result.is_ok()
+                {
+                    logprint("image_parse", 1, &format!("B value not provided"));
+                    continue;
+                }
+                b = result.unwrap();
                 command_list.remove(0);
 
                 // alpha
@@ -873,7 +932,7 @@ fn parse_image_properties(mut command_list: Vec<String>) -> SlideImage
                     let alpha_present = command_list[0].parse::<f32>().is_ok();
                     if alpha_present
                     {
-                        a = command_list[0].parse().unwrap();
+                        a = string_to_float(show, command_list[0].clone()).unwrap();
                         command_list.remove(0);
                     }
                 }
@@ -885,12 +944,20 @@ fn parse_image_properties(mut command_list: Vec<String>) -> SlideImage
                 {
                     logprint("load_slideshow", 1, &format!("image: crop left not provided"));
                 }
-                let degree:f32 = command_list[0].parse().unwrap();
+
+                let mut result = string_to_float(show, command_list[0].clone());
+                if !result.is_ok()
+                {
+                    logprint("image_parse", 1, &format!("Invalid rotation"));
+                    continue;
+                }
+                let degree: f32 = result.unwrap();
                 command_list.remove(0);
 
                 slide_image.rotation = degree * (PI / 180.0);
             },
             "crop" => {
+                // TODO: Implement variables: string_to_float
                 let (mut left, mut right, mut top, mut bottom) = (0.0, 0.0, 0.0, 0.0);
 
                 // left
