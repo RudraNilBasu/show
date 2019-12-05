@@ -1007,8 +1007,10 @@ fn string_to_float(show: &mut SlideShow, value_string: String) -> Result<f32, St
     let value: f32;
     if value_string.starts_with('$')
     {
-        let variable_name = &value_string[1..];
-        // TODO: Check not contains_key
+        let expression = &value_string[1..];
+
+        let (variable_name, rest_of_expression) = get_variable_name(expression);
+
         if show.variables_table.contains_key(variable_name)
         {
             value = show.variables_table[variable_name];
@@ -1019,7 +1021,21 @@ fn string_to_float(show: &mut SlideShow, value_string: String) -> Result<f32, St
             logprint("string_to_float", 1, &err);
             return Err(err);
         }
-        // return Err(format!("Unable to parse value: {}", new_string));
+
+        if rest_of_expression
+        {
+            // Handle + for now
+            if rest_of_expression.starts_with('+')
+            {
+                let subexpression = &rest_of_expression[1..];
+
+                let subresult = string_to_float(show, subexpression);
+                if subresult.is_ok()
+                {
+                    value += subresult.unwrap();
+                }
+            }
+        }
     }
     else
     {
@@ -1035,6 +1051,30 @@ fn string_to_float(show: &mut SlideShow, value_string: String) -> Result<f32, St
         }
     }
     Ok(value)
+}
+
+fn is_identifier(ch: char) -> bool
+{
+    if (ch >= 'A' || ch <= 'Z') { return true; }
+    if (ch >= 'a' || ch <= 'z') { return true; }
+    if (ch >= '0' || ch <= '9') { return true; }
+    if (ch == '_') { return true; }
+    return false;
+}
+
+// input = "x0+$y0+$h"
+// output = "x0", "+$y0+$h"
+fn get_variable_name(expression: String) -> (String, String)
+{
+    for (i, c) in expression.chars().enumerate()
+    {
+        if !is_identifier(c)
+        {
+            // return substring 0...i-1, i->end
+        }
+    }
+
+    return (expression, "");
 }
 
 /*

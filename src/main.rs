@@ -133,13 +133,11 @@ impl ggez::event::EventHandler for State {
                 slide_image.scale_color[1],
                 slide_image.scale_color[2],
                 slide_image.scale_color[3],
-                );
-
+            );
 
             if slide_image.border_width != 0.0
             {
                 // start image_border
-                // for actual stuff check this: https://stackoverflow.com/a/2259502
                 let border_width = slide_image.border_width;
                 let border_color = slide_image.border_color;
                 let border_rotation = -1.0 * slide_image.rotation;
@@ -148,7 +146,6 @@ impl ggez::event::EventHandler for State {
                 // let x2 = x + border_width + (image.width() as f32 * scale);
                 // let y2 = y - border_width;
 
-                // top line
                 let p0 = mint::Point2 {x: x, y: y + (image.height() as f32 * scale)};
                 let p1 = mint::Point2 {x: x + (image.width() as f32 * scale), y: y + (image.height() as f32 * scale)};
                 let p2 = mint::Point2 {x: x + (image.width() as f32 * scale), y: y };
@@ -165,30 +162,6 @@ impl ggez::event::EventHandler for State {
                 let angle:f32 = 10.0;//(slide_image.rotation * 1.0) * 57.298;
                 let xx = (x2 * angle.cos()) - (y2 * angle.sin());
                 let yy = (x2 * angle.sin()) + (y2 * angle.cos());
-                */
-                /*
-                let line = draw::load_line_v2(ctx,
-                                              rotate_point(p2, p3, border_rotation),
-                                              rotate_point(p3, p3, border_rotation),
-                                              border_width, border_color);
-                graphics::draw(ctx, &line, graphics::DrawParam::new());
-
-                let line_2 = draw::load_line_v2(ctx,
-                                                rotate_point(p3, p3, border_rotation),
-                                                rotate_point(p0, p3, border_rotation),
-                                                border_width, border_color);
-                graphics::draw(ctx, &line_2, graphics::DrawParam::new());
-
-                let line_3 = draw::load_line_v2(ctx,
-                                                rotate_point(p0, p3, border_rotation),
-                                                rotate_point(p1, p3, border_rotation),
-                                                border_width, border_color);
-                graphics::draw(ctx, &line_3, graphics::DrawParam::new());
-                let line_4 = draw::load_line_v2(ctx,
-                                                rotate_point(p1, p3, border_rotation),
-                                                rotate_point(p2, p3, border_rotation),
-                                                border_width, border_color);
-                graphics::draw(ctx, &line_4, graphics::DrawParam::new());
                 */
                 draw_line(ctx, p2, p3, p3, border_rotation, border_width, border_color);
                 draw_line(ctx, p3, p0, p3, border_rotation, border_width, border_color);
@@ -401,19 +374,6 @@ fn main()
         .window_mode(ggez::conf::WindowMode::default().dimensions(WINDOW_X, WINDOW_Y).resizable(false)).build().unwrap();
 
 
-    /*
-    println!("Game resource path: {:?}", ctx.filesystem);
-    let res = load_image(ctx, "one_at_a_time.png");
-    println!("res: {:?}", res);
-    */
-
-    /*
-    let state = &mut State {
-        slide_index: 0, slideshow: init_slideshow(),
-        dt: std::time::Duration::new(0, 0), is_fullscreen: false,
-        last_load_time: SystemTime::now(),
-    };
-    */
     let state = &mut State::new(ctx).unwrap();
     event::run(ctx, event_loop, state);
 }
@@ -454,6 +414,7 @@ fn logprint(context: &str, log_type: u8, description: &str)
 
 fn rotate_point(mut point: mint::Point2<f32>, center: mint::Point2<f32>, angle: f32) -> mint::Point2<f32>
 {
+    // for actual stuff check this: https://stackoverflow.com/a/2259502
     let sin = angle.sin();
     let cos = angle.cos();
 
