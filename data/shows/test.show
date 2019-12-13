@@ -71,7 +71,16 @@ July 10, 2019
 # ----------------------------------------
 
 : slide
-: image death-stranding scale 55
+: var xscale 55
+: var rot1 10
+: var rot2 -10
+: var red .0
+: var blue .0
+: var bwidth 15
+: var posx 0
+: var alpha $red+$blue
+: image death-stranding scale $xscale rotation $rot1+$rot2 border_width $bwidth border_color $red 0 $blue 1 pos $posx $alpha
+: rect_screen_coords 55 55 115.1111 95 border_width 2 border_color 1 1 1 1 color 0 .5 .4 1
 
 # ----------------------------------------
 
