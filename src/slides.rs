@@ -1037,16 +1037,27 @@ fn string_to_float(show: &mut SlideShow, value_string: String) -> Result<f32, St
 
         if !rest_of_expression.is_empty()
         {
-            // Handle + for now
+            let subexpression = &rest_of_expression[1..];
+            let subresult = string_to_float(show, subexpression.to_string());
+
+            if !subresult.is_ok()
+            {
+                let err = format!("Failed to parse sub-expression: {}: {:?}", subexpression, subresult);
+                logprint("string_to_float", 1, &err);
+                return Err(err);
+            }
+
             if rest_of_expression.starts_with('+')
             {
-                let subexpression = &rest_of_expression[1..];
-
-                let subresult = string_to_float(show, subexpression.to_string());
-                if subresult.is_ok()
-                {
-                    value += subresult.unwrap();
-                }
+                value += subresult.unwrap();
+            }
+            else if rest_of_expression.starts_with('-')
+            {
+                value -= subresult.unwrap();
+            }
+            else if rest_of_expression.starts_with('*')
+            {
+                value *= subresult.unwrap();
             }
         }
     }
@@ -1066,7 +1077,7 @@ fn string_to_float(show: &mut SlideShow, value_string: String) -> Result<f32, St
     Ok(value)
 }
 
-fn is_identifier(ch: char) -> bool
+fn is_identifier_character(ch: char) -> bool
 {
     if (ch.is_alphabetic()) { return true; }
     if (ch.is_digit(10)) { return true; }
@@ -1080,7 +1091,7 @@ fn get_variable_name(expression: String) -> (String, String)
 {
     for (i, c) in expression.chars().enumerate()
     {
-        if !is_identifier(c)
+        if !is_identifier_character(c)
         {
             let x1 = &expression[..i];
             let x2 = &expression[i..];
