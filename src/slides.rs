@@ -615,26 +615,14 @@ fn load_slideshow_from_file(full_path: String, slide_show: &mut SlideShow) -> st
 
                         let value:f32;
 
-                        if cmd_list[3].starts_with('$')
+                        let var_declare_result = string_to_float(slide_show, cmd_list[3].clone());
+                        if var_declare_result.is_ok()
                         {
-                            let var_declare_result = string_to_float(slide_show, cmd_list[3].clone());
-                            if var_declare_result.is_ok()
-                            {
-                                value = var_declare_result.unwrap();
-                            }
-                            else
-                            {
-                                logprint("init_slideshow", 1, &format!("Line: {}: Unable to parse variable value: {}", line_number, cmd_list[3]));
-                                continue;
-                            }
-                        }
-                        else if cmd_list[3].parse::<f32>().is_ok()
-                        {
-                            value = cmd_list[3].parse().unwrap();
+                            value = var_declare_result.unwrap();
                         }
                         else
                         {
-                            logprint("init_slideshow", 1, &format!("Line: {}: Unknown value provided for variable {}. Accepted ones are: (float, $var1+$var2)", line_number, name));
+                            logprint("init_slideshow", 1, &format!("Line: {}: Unable to parse variable value: {}", line_number, cmd_list[3]));
                             continue;
                         }
 
@@ -1015,14 +1003,20 @@ fn parse_image_properties(show: &mut SlideShow, mut command_list: Vec<String>) -
     return slide_image;
 }
 
+const PRECEDENCE_MULTIPLY   : i8 = 2;
+const PRECEDENCE_ADD        : i8 = 1;
+const PRECEDENCE_NONE       : i8 = 0;
+
 fn string_to_float(show: &mut SlideShow, value_string: String) -> Result<f32, String>
 {
     let mut value: f32;
+    let mut rest_of_expression: String = "".to_string();
     if value_string.starts_with('$')
     {
         let expression = &value_string[1..];
 
-        let (variable_name, rest_of_expression) = get_variable_name(expression.to_string());
+        let (variable_name, _rest_of_expression) = get_variable_name(expression.to_string());
+        rest_of_expression = _rest_of_expression;
 
         if show.variables_table.contains_key(&variable_name)
         {
@@ -1034,44 +1028,46 @@ fn string_to_float(show: &mut SlideShow, value_string: String) -> Result<f32, St
             logprint("string_to_float", 1, &err);
             return Err(err);
         }
-
-        if !rest_of_expression.is_empty()
-        {
-            let subexpression = &rest_of_expression[1..];
-            let subresult = string_to_float(show, subexpression.to_string());
-
-            if !subresult.is_ok()
-            {
-                let err = format!("Failed to parse sub-expression: {}: {:?}", subexpression, subresult);
-                logprint("string_to_float", 1, &err);
-                return Err(err);
-            }
-
-            if rest_of_expression.starts_with('+')
-            {
-                value += subresult.unwrap();
-            }
-            else if rest_of_expression.starts_with('-')
-            {
-                value -= subresult.unwrap();
-            }
-            else if rest_of_expression.starts_with('*')
-            {
-                value *= subresult.unwrap();
-            }
-        }
     }
     else
     {
-        if value_string.parse::<f32>().is_ok()
+        let (float_val, _rest_of_expression) = get_float_value(value_string.to_string());
+        rest_of_expression = _rest_of_expression;
+        if float_val.parse::<f32>().is_ok()
         {
-            value = value_string.parse().unwrap();
+            value = float_val.parse().unwrap();
         }
         else
         {
-            let err = format!("Failed to parse string to float: {}", value_string);
+            let err = format!("Failed to parse string to float: {}", float_val);
             logprint("string_to_float", 1, &err);
             return Err(err);
+        }
+    }
+
+    if !rest_of_expression.is_empty()
+    {
+        let subexpression = &rest_of_expression[1..];
+        let subresult = string_to_float(show, subexpression.to_string());
+
+        if !subresult.is_ok()
+        {
+            let err = format!("Failed to parse sub-expression: {}: {:?}", subexpression, subresult);
+            logprint("string_to_float", 1, &err);
+            return Err(err);
+        }
+
+        if rest_of_expression.starts_with('+')
+        {
+            value += subresult.unwrap();
+        }
+        else if rest_of_expression.starts_with('-')
+        {
+            value -= subresult.unwrap();
+        }
+        else if rest_of_expression.starts_with('*')
+        {
+            value *= subresult.unwrap();
         }
     }
     Ok(value)
@@ -1092,6 +1088,21 @@ fn get_variable_name(expression: String) -> (String, String)
     for (i, c) in expression.chars().enumerate()
     {
         if !is_identifier_character(c)
+        {
+            let x1 = &expression[..i];
+            let x2 = &expression[i..];
+            return (x1.to_string(), x2.to_string());
+        }
+    }
+
+    return (expression, "".to_string());
+}
+
+fn get_float_value(expression: String) -> (String, String)
+{
+    for (i, c) in expression.chars().enumerate()
+    {
+        if !(c.is_digit(10) || c == '.' || (c == '-' && i == 0))
         {
             let x1 = &expression[..i];
             let x2 = &expression[i..];
