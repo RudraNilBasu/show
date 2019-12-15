@@ -1009,10 +1009,23 @@ const PRECEDENCE_NONE       : i8 = 0;
 
 fn string_to_float(show: &mut SlideShow, value_string: String) -> Result<f32, String>
 {
+    let (result, success, more_expression) = parse_expression(show, value_string, PRECEDENCE_NONE);
+    if !success
+    {
+        return Err(format!("string_to_float: Junk at end of line: {}", more_expression));
+    }
+    Ok(result)
+}
+
+fn parse_expression(show: &mut SlideShow, value_string: String, precedence: i8) -> (f32, bool, String)
+{
     let mut value: f32;
     let mut rest_of_expression: String = "".to_string();
+
     if value_string.starts_with('$')
     {
+        // if the first operand is a variable, get it's value
+        // from show.variables_table
         let expression = &value_string[1..];
 
         let (variable_name, _rest_of_expression) = get_variable_name(expression.to_string());
@@ -1025,12 +1038,13 @@ fn string_to_float(show: &mut SlideShow, value_string: String) -> Result<f32, St
         else
         {
             let err = format!("variable not declared: {}", variable_name);
-            logprint("string_to_float", 1, &err);
-            return Err(err);
+            logprint("parse_expression", 1, &err);
+            return (0.0, false, rest_of_expression);
         }
     }
     else
     {
+        // if not, get the first constant in the expression
         let (float_val, _rest_of_expression) = get_float_value(value_string.to_string());
         rest_of_expression = _rest_of_expression;
         if float_val.parse::<f32>().is_ok()
@@ -1040,37 +1054,64 @@ fn string_to_float(show: &mut SlideShow, value_string: String) -> Result<f32, St
         else
         {
             let err = format!("Failed to parse string to float: {}", float_val);
-            logprint("string_to_float", 1, &err);
-            return Err(err);
+            logprint("parse_expression", 1, &err);
+            return (0.0, false, rest_of_expression);
         }
     }
 
-    if !rest_of_expression.is_empty()
+    while !rest_of_expression.is_empty()
     {
         let subexpression = &rest_of_expression[1..];
-        let subresult = string_to_float(show, subexpression.to_string());
+        match rest_of_expression.chars().nth(0)
+        {
+            None => logprint("parse_expression", 1, &format!("Failed to get next operator for: {}", rest_of_expression)),
+            Some(next_operator) => {
 
-        if !subresult.is_ok()
-        {
-            let err = format!("Failed to parse sub-expression: {}: {:?}", subexpression, subresult);
-            logprint("string_to_float", 1, &err);
-            return Err(err);
+                // precedence is checked to avoid confusion in
+                // case of
+                // $x*1+$y
+                // which should be ($x * 1) + $y
+                // and not $x * (1 + $y)
+                let mut next_precedence = PRECEDENCE_MULTIPLY;
+                if (next_operator == '+' || next_operator == '-')
+                {
+                    next_precedence = PRECEDENCE_ADD;
+                }
+
+                if next_precedence < precedence
+                {
+                    return (value, true, rest_of_expression);
+                }
+
+                // if there is any decrease in precedence in the subexpression,
+                // that will be returned.
+                // Ex: $x*1+$y will return ($x * 1), "+$y"
+                let (subresult, success, more_expression) = parse_expression(show, subexpression.to_string(), next_precedence);
+                if !success
+                {
+                    let err = format!("Failed to parse sub-expression: {}: {:?}", subexpression, subresult);
+                    logprint("parse_expression", 1, &err);
+                    return (0.0, false, rest_of_expression);
+                }
+
+                if next_operator == '+'
+                {
+                    value += subresult;
+                }
+                else if next_operator == '-'
+                {
+                    value -= subresult;
+                }
+                else if next_operator == '*'
+                {
+                    value *= subresult;
+                }
+                rest_of_expression = more_expression;
+            },
         }
 
-        if rest_of_expression.starts_with('+')
-        {
-            value += subresult.unwrap();
-        }
-        else if rest_of_expression.starts_with('-')
-        {
-            value -= subresult.unwrap();
-        }
-        else if rest_of_expression.starts_with('*')
-        {
-            value *= subresult.unwrap();
-        }
     }
-    Ok(value)
+    return (value, true, "".to_string());
 }
 
 fn is_identifier_character(ch: char) -> bool
