@@ -1073,6 +1073,7 @@ fn parse_expression(show: &mut SlideShow, value_string: String, precedence: i8) 
                 // which should be ($x * 1) + $y
                 // and not $x * (1 + $y)
                 let mut next_precedence = PRECEDENCE_MULTIPLY;
+                // * and / are of same precedence
                 if (next_operator == '+' || next_operator == '-')
                 {
                     next_precedence = PRECEDENCE_ADD;
@@ -1105,6 +1106,21 @@ fn parse_expression(show: &mut SlideShow, value_string: String, precedence: i8) 
                 else if next_operator == '*'
                 {
                     value *= subresult;
+                }
+                else if next_operator == '/'
+                {
+                    if subresult != 0.0
+                    {
+                        value /= subresult;
+                    }
+                    else
+                    {
+                        logprint("parse_expression", 1, &format!("Division by zero: {}", rest_of_expression));
+                    }
+                }
+                else
+                {
+                    logprint("parse_expression", 1, &format!("Unknown operator: {}", next_operator));
                 }
                 rest_of_expression = more_expression;
             },
