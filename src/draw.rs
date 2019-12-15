@@ -67,3 +67,12 @@ pub fn load_image(ctx: &mut Context, image_filename: &str) -> Result<ggez::graph
         return Err("image_name is empty".to_string());
     }
 }
+
+pub fn load_circle(ctx: &mut Context, x: f32, y: f32, radius: f32, r: f32, g: f32, b: f32, a: f32) -> ggez::graphics::Mesh
+{
+    let color = graphics::Color::new(r, g, b, a);
+    let point = mint::Point2 {x: x, y: y};
+    let draw_mode :graphics::DrawMode = graphics::DrawMode::Fill(graphics::FillOptions::default());
+    let mesh = ggez::graphics::Mesh::new_circle(ctx, draw_mode, point, radius, 0.5, color).unwrap(); // 0.5 = tolerance sets the no of triangles, get proper value
+    return mesh;
+}

@@ -12,7 +12,6 @@ use std::env;
 use std::path;
 
 mod draw;
-// mod slides;
 
 // const SHOW_PATH: &str = "data/shows/blow.show";  //"data/shows/test.show"
 const SHOW_PATH: &str = "data/shows/test.show";  //"data/shows/test.show"
@@ -21,7 +20,7 @@ const SHOW_PATH: &str = "data/shows/test.show";  //"data/shows/test.show"
 // but it works for now, picked it up from this answer:
 // https://stackoverflow.com/a/35158265
 include!("slides.rs");
-// include!("draw.rs");
+include!("cursor.rs");
 
 // use slides::Vec2;
 // mod slides;
@@ -88,6 +87,9 @@ impl ggez::event::EventHandler for State {
         // This is were a game's physics logic takes place
         // load the slideshow details here in a variable
         self.dt = timer::delta(ctx);
+
+        update_cursor(ctx);
+
         // ggez::graphics::set_fullscreen(ctx, conf::FullscreenType::Windowed)?;
         Ok(())
     }
@@ -250,6 +252,7 @@ impl ggez::event::EventHandler for State {
                                  graphics::BLACK),)?;
         }
 
+        draw_cursor(ctx);
         /*
         // FPS
         println!("dt = {}ns", self.dt.subsec_nanos());

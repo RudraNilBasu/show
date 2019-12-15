@@ -1017,6 +1017,7 @@ fn string_to_float(show: &mut SlideShow, value_string: String) -> Result<f32, St
     Ok(result)
 }
 
+// TODO: 1-1+1 should be 1 and not -1
 fn parse_expression(show: &mut SlideShow, value_string: String, precedence: i8) -> (f32, bool, String)
 {
     let mut value: f32;
