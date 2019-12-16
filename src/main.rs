@@ -35,7 +35,7 @@ static WINDOW_Y :f32= 400.0;
 // static WINDOW_Y :f32 = 720.0;
 
 static BACK_BUFFER_HEIGHT :f32 = WINDOW_Y;
-static BACK_BUFFER_WIDTH :f32 = WINDOW_Y;
+static BACK_BUFFER_WIDTH :f32 = WINDOW_X;
 
 struct State
 {
@@ -324,6 +324,36 @@ impl ggez::event::EventHandler for State {
         if _keycode == KeyCode::Escape {
             println!("Bye :)");
             event::quit(_ctx);
+        }
+        if _keycode == KeyCode::Key1 {
+            unsafe {
+                integer_cursor_size = 1;
+            }
+        }
+        if _keycode == KeyCode::Key2 {
+            unsafe {
+                integer_cursor_size = 2;
+            }
+        }
+        if _keycode == KeyCode::Key3 {
+            unsafe {
+                integer_cursor_size = 3;
+            }
+        }
+        if _keycode == KeyCode::Key4 {
+            unsafe {
+                integer_cursor_size = 4;
+            }
+        }
+        if _keycode == KeyCode::Key5 {
+            unsafe {
+                integer_cursor_size = 5;
+            }
+        }
+        if _keycode == KeyCode::Space {
+            unsafe {
+                cursor_visible = !cursor_visible;
+            }
         }
     }
 }
