@@ -413,6 +413,10 @@ fn main()
 
 
     let state = &mut State::new(ctx).unwrap();
+
+    // TODO: Move this to cursor.rs ?
+    ggez::input::mouse::set_cursor_hidden(ctx, true);
+
     event::run(ctx, event_loop, state);
 }
 
