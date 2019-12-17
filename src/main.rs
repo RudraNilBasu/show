@@ -328,26 +328,31 @@ impl ggez::event::EventHandler for State {
         if _keycode == KeyCode::Key1 {
             unsafe {
                 integer_cursor_size = 1;
+                cursor_visible = true;
             }
         }
         if _keycode == KeyCode::Key2 {
             unsafe {
                 integer_cursor_size = 2;
+                cursor_visible = true;
             }
         }
         if _keycode == KeyCode::Key3 {
             unsafe {
                 integer_cursor_size = 3;
+                cursor_visible = true;
             }
         }
         if _keycode == KeyCode::Key4 {
             unsafe {
                 integer_cursor_size = 4;
+                cursor_visible = true;
             }
         }
         if _keycode == KeyCode::Key5 {
             unsafe {
                 integer_cursor_size = 5;
+                cursor_visible = true;
             }
         }
         if _keycode == KeyCode::Space {
@@ -500,4 +505,20 @@ fn draw_line(ctx: &mut Context, from: mint::Point2<f32>, to: mint::Point2<f32>, 
                                   rotate_point(to, rotate_about, border_rotation),
                                   border_width, border_color);
     graphics::draw(ctx, &line, graphics::DrawParam::new());
+}
+
+fn move_toward(mut a: f32, b: f32, amount: f32) -> f32
+{
+    if a > b
+    {
+        a -= amount;
+        if a < b { a = b; }
+    }
+    else
+    {
+        a += amount;
+        if a > b { a = b; }
+    }
+
+    return a;
 }
