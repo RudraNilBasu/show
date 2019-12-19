@@ -4,6 +4,7 @@ use cgmath;
 use cgmath::Point2;
 use ggez::input::keyboard::KeyCode;
 use ggez::input::keyboard::KeyMods;
+use ggez::input::mouse::MouseButton;
 
 use std::time::{Duration, SystemTime};
 use std::fs;
@@ -360,6 +361,24 @@ impl ggez::event::EventHandler for State {
                 cursor_visible = !cursor_visible;
             }
         }
+        if _keycode == KeyCode::F1 {
+            unsafe {
+                set_cursor_type(Cursor_Type::DOT);
+            }
+        }
+        if _keycode == KeyCode::F2 {
+            unsafe {
+                set_cursor_type(Cursor_Type::ARROW);
+            }
+        }
+    }
+
+    fn mouse_button_down_event(&mut self, ctx: &mut Context, button: MouseButton, x: f32, y: f32) {
+        if button == MouseButton::Right {
+            unsafe {
+                set_point_of_interest(ctx);
+            }
+        }
     }
 }
 
@@ -413,9 +432,6 @@ fn main()
 
 
     let state = &mut State::new(ctx).unwrap();
-
-    // TODO: Move this to cursor.rs ?
-    ggez::input::mouse::set_cursor_hidden(ctx, true);
 
     event::run(ctx, event_loop, state);
 }
@@ -503,7 +519,6 @@ fn draw_rotated_line(ctx: &mut Context, start: mint::Point2<f32>, dest: mint::Po
 
 fn draw_line(ctx: &mut Context, from: mint::Point2<f32>, to: mint::Point2<f32>, rotate_about: mint::Point2<f32>, border_rotation: f32, border_width: f32, border_color: [f32; 4])
 {
-
     let line = draw::load_line_v2(ctx,
                                   rotate_point(from, rotate_about, border_rotation),
                                   rotate_point(to, rotate_about, border_rotation),
