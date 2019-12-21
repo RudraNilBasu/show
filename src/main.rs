@@ -255,7 +255,7 @@ impl ggez::event::EventHandler for State {
 
         draw_cursor(ctx);
 
-        draw_rotated_body(ctx);
+        // draw_rotated_body(ctx);
         /*
         // FPS
         println!("dt = {}ns", self.dt.subsec_nanos());
@@ -546,33 +546,41 @@ fn move_toward(mut a: f32, b: f32, amount: f32) -> f32
 
 fn draw_rotated_body(ctx: &mut Context)
 {
+    // configs
+    let fraction_from_x = 1.0;
+    let fraction_from_y = 0.5;
+    let angle = 30.0;
+
     let x = WINDOW_X / 4.0;
     let y = WINDOW_Y / 4.0;
     let width = 180.0;
 
-    let xx = x + (width / 2.0);
-    let yy = y + (width / 2.0);
+    let rotate_about_relative = mint::Point2 {x: width * fraction_from_x, y: width * fraction_from_y};
+    let rotate_about_absolute = mint::Point2 {x: x + rotate_about_relative.x, y: y + rotate_about_relative.y};
 
-    let angle = 20.0;
-
-    let rect = graphics::Rect::new((width / (-2.0)), (width / (-2.0)), width, width);
+    let rect = graphics::Rect::new((-1.0 * rotate_about_relative.x), (-1.0 * rotate_about_relative.y), width, width);
     let color = graphics::Color::new(1.0, 1.0, 1.0, 1.0);
     let drawmode = graphics::DrawMode::Fill(graphics::FillOptions::default());
     let mesh = graphics::MeshBuilder::new().rectangle(drawmode, rect, color).build(ctx).unwrap();
 
     // let diff_top_left_rotated = rotate_point(mint::Point2{x: x + (width / 2.0), y: y + (width / 2.0)}, mint::Point2{x: 0.0, y: 0.0}, deg_to_rad(0.0));
-    let diff_top_left_rotated = mint::Point2{x: x + (width / 2.0), y: y + (width / 2.0)};
+    let diff_top_left_rotated = mint::Point2{x: rotate_about_absolute.x, y: rotate_about_absolute.y};
     graphics::draw(
         ctx, &mesh,
         graphics::DrawParam::new().rotation(deg_to_rad(angle)).dest(diff_top_left_rotated)
     );
 
     // center_dot
-    let center_dot = draw::load_circle(ctx, xx, yy, 10.0, 0.0, 0.0, 0.0, 1.0);
+    let center_dot = draw::load_circle(ctx, rotate_about_absolute.x, rotate_about_absolute.y, 10.0, 0.0, 0.0, 0.0, 1.0);
     graphics::draw(ctx, &center_dot, graphics::DrawParam::new());
 }
 
 fn deg_to_rad(num: f32) -> f32
 {
     return num * 0.0174533;
+}
+
+fn rad_to_deg(num: f32) -> f32
+{
+    return num * 57.2958;
 }
