@@ -22,6 +22,7 @@ const SHOW_PATH: &str = "data/shows/test.show";  //"data/shows/test.show"
 // https://stackoverflow.com/a/35158265
 include!("slides.rs");
 include!("cursor.rs");
+include!("debug.rs");
 
 // use slides::Vec2;
 // mod slides;
