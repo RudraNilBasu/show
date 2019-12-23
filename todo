@@ -1,5 +1,11 @@
 rotate around center messes up the border
 random crashes on hotloading
+
+thread 'main' panicked at 'called `Result::unwrap()` on an `Err` value: LyonError("Trying to build mesh with < 3 vertices, this is usually due to invalid input to a `Mesh` or MeshBuilder`.")', src\libcore\result.rs:999:5
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace.
+error: process didn't exit successfully: `target\release\show.exe` (exit code: 101)
+
+
 rectangle
 put application specific images in a separate dir
 image full_screen doesn't remain the same across all screen resolutions

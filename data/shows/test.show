@@ -44,7 +44,7 @@ This text is tiny
 : slide Section_I no
 : use_slide Tiny
 : text_color 0 1 0.93 0.25
-: image game_1 pos 50 50 scale 50 scale_color .5 .5 .5 .9 crop 10 10 0 0 rotation 10
+: image game_1 pos 50 60 scale 50 scale_color .5 .5 .5 .9 crop 10 10 0 0 rotation 10
 : right_margin 0.04
 : y .15
 : size 7
@@ -93,7 +93,7 @@ July 10, 2019
 : background .05 .05 .05 1
 : background .5 .05 .05 1
 : image the-witness pos 30 30 scale 30 rotation 30
-: image the-witness pos 60 60 scale 10 rotation 10 border_width 10 border_color .7 .7 .7 .1
+: image the-witness pos 60 60 scale 20 rotation 40 border_width 10 border_color .7 .7 .7 .1
 # image world100 50 50 100 -> 100 => height of the screen, 50 50 => center
 
 

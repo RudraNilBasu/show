@@ -146,7 +146,6 @@ impl ggez::event::EventHandler for State {
 
             if slide_image.border_width != 0.0
             {
-                // start image_border
                 let border_width = slide_image.border_width;
                 let border_color = slide_image.border_color;
                 let border_rotation = -1.0 * slide_image.rotation;
@@ -155,37 +154,16 @@ impl ggez::event::EventHandler for State {
                 // let x2 = x + border_width + (image.width() as f32 * scale);
                 // let y2 = y - border_width;
 
-                let image_width = image.width() as f32 / slide_image.scale;
-                let image_height = image.height() as f32 / slide_image.scale;
+                let image_width = image.width() as f32 * scale;
+                let image_height = image.height() as f32 * scale;
 
-                // NOTE: sqrt
-                let diagonal_length = (((image_width * image_width) + (image_height * image_height)) as f64).sqrt();
                 let angle_in_degree = rad_to_deg(slide_image.rotation);
 
-                let unrotated_start_point = mint::Point2 {x: x, y: y};
-                let center_point = move_point(unrotated_start_point, diagonal_length as f32 / 2.0, 45.0 - angle_in_degree);
+                let center_point = mint::Point2 {
+                    x: center_x,
+                    y: center_y
+                };
 
-                // let _p3 = mint::Point2 {x: x, y: y}; // WRONG
-                println!("angle_in_degree: {}", angle_in_degree);
-                let __p3 = move_point(center_point, diagonal_length as f32 / 2.0, -1.0 * (45.0 + 90.0));
-                let _p3 = move_point(center_point, diagonal_length as f32 / 2.0, -1.0 * (45.0 + 90.0 + angle_in_degree));
-                let _p0 = move_point(_p3, image_height, 90.0 - angle_in_degree);
-                let _p1 = move_point(_p0, image_width, -1.0 * angle_in_degree);
-                let _p2 = move_point(_p3, image_width, -1.0 *  angle_in_degree);
-
-                debug_draw_circle(ctx, __p3, 10.0, graphics::Color::new(0.0, 0.0, 0.0, 0.5));
-                debug_draw_circle(ctx, _p3, 10.0, graphics::Color::new(0.0, 0.0, 0.0, 1.0));
-                debug_draw_circle(ctx, center_point, 10.0, graphics::Color::new(0.0, 0.0, 0.0, 1.0));
-
-                draw_line_normal(ctx, _p3, _p0, border_width, border_color);
-                draw_line_normal(ctx, _p0, _p1, border_width, border_color);
-                draw_line_normal(ctx, _p1, _p2, border_width, border_color);
-                draw_line_normal(ctx, _p2, _p3, border_width, border_color);
-
-                let p0 = mint::Point2 {x: x, y: y + (image.height() as f32 * scale)};
-                let p1 = mint::Point2 {x: x + (image.width() as f32 * scale), y: y + (image.height() as f32 * scale)};
-                let p2 = mint::Point2 {x: x + (image.width() as f32 * scale), y: y };
-                let p3 = mint::Point2 {x: x, y: y};
                 //
                 // P3------P2
                 // |        |
@@ -193,17 +171,19 @@ impl ggez::event::EventHandler for State {
                 // |        |
                 // |        |
                 // P0------P1
-                /*
-                // we are rotating (x2, y2) about (x1, y1)
-                let angle:f32 = 10.0;//(slide_image.rotation * 1.0) * 57.298;
-                let xx = (x2 * angle.cos()) - (y2 * angle.sin());
-                let yy = (x2 * angle.sin()) + (y2 * angle.cos());
-                */
-                // draw_line(ctx, p2, p3, p3, border_rotation, border_width, border_color);
-                // draw_line(ctx, p3, p0, p3, border_rotation, border_width, border_color);
-                // draw_line(ctx, p0, p1, p3, border_rotation, border_width, border_color);
-                // draw_line(ctx, p1, p2, p3, border_rotation, border_width, border_color);
-                // end image_border
+                let p3 = move_point(
+                    move_point(center_point, image.width() as f32 * 0.5 * scale, 180.0 - angle_in_degree),
+                    image.height() as f32 * 0.5 * scale,
+                    -1.0 * (angle_in_degree + 90.0)
+                    );
+                let p0 = move_point(p3, image_height, 90.0 - angle_in_degree);
+                let p1 = move_point(p0, image_width, -1.0 * angle_in_degree);
+                let p2 = move_point(p3, image_width, -1.0 *  angle_in_degree);
+
+                draw_line_normal(ctx, p3, p0, border_width, border_color);
+                draw_line_normal(ctx, p0, p1, border_width, border_color);
+                draw_line_normal(ctx, p1, p2, border_width, border_color);
+                draw_line_normal(ctx, p2, p3, border_width, border_color);
                 /*
                    if slide_image.border_width
                    {
@@ -217,24 +197,14 @@ impl ggez::event::EventHandler for State {
                 */
             }
 
-            // draw_rotated_image(ctx, image, -1.0 * rad_to_deg(slide_image.rotation), center_x, center_y, scale, color);
             draw_rotated_image_along_center(ctx, image, rad_to_deg(slide_image.rotation), center_x, center_y, scale, color);
-            /*
-            ggez::graphics::draw(ctx, image,
-                                 drawparams
-                                 .dest(cgmath::Point2::new(x, y))
-                                 .rotation(slide_image.rotation * -1.0)
-                                 .scale(mint::Vector2{x: scale, y: scale})
-                                 .color(color)
-                                 , )?;
-            */
         }
 
         for slide_text in &current_slide.texts {
             let text = &slide_text.text;
             let text_color = slide_text.text_color;
 
-            // TODO: Some fonts crash ex: Karmina
+            // TODO: Some fonts crash ex: Karmina: otf only ttf is detected
 
             // TODO: @Speed: Call this for every init_slideshow not for all draw()
             // and store it as a vec in MainState or something
@@ -694,38 +664,13 @@ fn draw_rotated_image(ctx: &mut Context, image: &graphics::Image, angle_degree: 
 
 fn draw_rotated_image_along_center(ctx: &mut Context, image: &graphics::Image, angle_degree: f32, x_center: f32, y_center: f32, scale: f32, color: graphics::Color)
 {
-    /*
-    let rotate_about_relative = mint::Point2 {
-        x: image.width() as f32 * scale * fraction_from_x,
-        y: image.height() as f32 * scale * fraction_from_y
-    };
-
-    let rotate_about_absolute = mint::Point2 {
-        x: x_center + rotate_about_relative.x,
-        y: y_center + rotate_about_relative.y
-    };
-
-
-    let d_width = image.width() as f32 * 1.0 * scale;
-    let d_height = image.height() as f32 * 1.0 * scale;
-
-    let cursor_pos_minus_width: mint::Point2<f32> = mint::Point2 {
-        x: rotate_about_absolute.x - (deg_to_rad(angle_degree).cos() * d_width * fraction_from_x),
-        y: rotate_about_absolute.y - (deg_to_rad(angle_degree).sin() * d_width * fraction_from_x)
-    };
-
-    let cursor_pos_minus_width_and_height: mint::Point2<f32> = mint::Point2 {
-        x: cursor_pos_minus_width.x - (deg_to_rad(angle_degree + 90.0).cos() * d_height * fraction_from_y),
-        y: cursor_pos_minus_width.y - (deg_to_rad(angle_degree + 90.0).sin() * d_height * fraction_from_y)
-    };
-    */
-
     let center = mint::Point2 {x: x_center, y: y_center};
     let top_left = move_point(
         move_point(center, image.width() as f32 * 0.5 * scale, 180.0 - angle_degree),
         image.height() as f32 * 0.5 * scale,
         -1.0 * (angle_degree + 90.0)
     );
+
     debug_draw_circle(ctx, top_left, 5.0, graphics::Color::new(0.0, 1.0, 0.0, 1.0));
     graphics::draw(
         ctx, image,
