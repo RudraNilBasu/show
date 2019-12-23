@@ -175,7 +175,7 @@ impl ggez::event::EventHandler for State {
                     move_point(center_point, image.width() as f32 * 0.5 * scale, 180.0 - angle_in_degree),
                     image.height() as f32 * 0.5 * scale,
                     -1.0 * (angle_in_degree + 90.0)
-                    );
+                );
                 let p0 = move_point(p3, image_height, 90.0 - angle_in_degree);
                 let p1 = move_point(p0, image_width, -1.0 * angle_in_degree);
                 let p2 = move_point(p3, image_width, -1.0 *  angle_in_degree);
