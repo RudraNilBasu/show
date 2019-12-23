@@ -659,7 +659,7 @@ fn draw_rotated_image(ctx: &mut Context, image: &graphics::Image, angle_degree: 
                    // .color(color)
                    // , )?;
     // center_dot
-    debug_draw_circle(ctx, rotate_about_absolute, 5.0, graphics::Color::new(1.0, 0.0, 0.0, 1.0));
+    // debug_draw_circle(ctx, rotate_about_absolute, 5.0, graphics::Color::new(1.0, 0.0, 0.0, 1.0));
 }
 
 fn draw_rotated_image_along_center(ctx: &mut Context, image: &graphics::Image, angle_degree: f32, x_center: f32, y_center: f32, scale: f32, color: graphics::Color)
@@ -671,13 +671,13 @@ fn draw_rotated_image_along_center(ctx: &mut Context, image: &graphics::Image, a
         -1.0 * (angle_degree + 90.0)
     );
 
-    debug_draw_circle(ctx, top_left, 5.0, graphics::Color::new(0.0, 1.0, 0.0, 1.0));
+    // debug_draw_circle(ctx, top_left, 5.0, graphics::Color::new(0.0, 1.0, 0.0, 1.0));
     graphics::draw(
         ctx, image,
         graphics::DrawParam::new().rotation(deg_to_rad(-1.0 * angle_degree)).dest(top_left).scale(mint::Vector2{x: scale, y: scale}).color(color)
     );
     // center_dot
-    debug_draw_circle(ctx, center, 5.0, graphics::Color::new(1.0, 0.0, 0.0, 1.0));
+    // debug_draw_circle(ctx, center, 5.0, graphics::Color::new(1.0, 0.0, 0.0, 1.0));
 }
 
 fn move_point(start_position: mint::Point2<f32>, distance: f32, angle_degree: f32) -> mint::Point2<f32>

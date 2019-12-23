@@ -128,7 +128,7 @@ fn draw_rotated_arrow_cursor(ctx: &mut Context, arrow_image: graphics::Image)
             y: (rotate_about_absolute.y - (arrow_image.height() as f32 * fraction_from_y)) * (angle * -1.0).sin()
         };
 
-        debug_draw_circle(ctx, rotate_about_absolute, 10.0, graphics::Color::new(0.0, 0.0, 0.0, 1.0));
+        // debug_draw_circle(ctx, rotate_about_absolute, 10.0, graphics::Color::new(0.0, 0.0, 0.0, 1.0));
 
         let d_width = arrow_image.width() as f32 * 1.0;
         let d_height = arrow_image.height() as f32 * 1.0;
@@ -137,8 +137,8 @@ fn draw_rotated_arrow_cursor(ctx: &mut Context, arrow_image: graphics::Image)
         let cursor_pos_minus_width: mint::Point2<f32> = mint::Point2 { x: rotate_about_absolute.x - (deg_to_rad(angle).cos() * d_width), y: rotate_about_absolute.y - (deg_to_rad(angle).sin() * d_width) };
         let cursor_pos_minus_width_and_height: mint::Point2<f32> = mint::Point2 { x: cursor_pos_minus_width.x - (deg_to_rad(angle + 90.0).cos() * d_height * 0.5), y: cursor_pos_minus_width.y - (deg_to_rad(angle + 90.0).sin() * d_height * 0.5) };
 
-        debug_draw_circle(ctx, cursor_pos_minus_width, 10.0, graphics::Color::new(1.0, 0.0, 0.0, 1.0));
-        debug_draw_circle(ctx, cursor_pos_minus_width_and_height, 5.0, graphics::Color::new(1.0, 1.0, 0.0, 1.0));
+        // debug_draw_circle(ctx, cursor_pos_minus_width, 10.0, graphics::Color::new(1.0, 0.0, 0.0, 1.0));
+        // debug_draw_circle(ctx, cursor_pos_minus_width_and_height, 5.0, graphics::Color::new(1.0, 1.0, 0.0, 1.0));
 
         graphics::draw(
             ctx, &arrow_image,
