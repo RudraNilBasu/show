@@ -134,7 +134,9 @@ impl ggez::event::EventHandler for State {
             let drawparams = graphics::DrawParam::new();
             let x: f32 = slide_image.position[0] * WINDOW_X * 0.01;
             let y: f32 = slide_image.position[1] * WINDOW_Y * 0.01;
-            let scale: f32 = slide_image.scale * 0.01;
+            let center_x: f32 = slide_image.position[0] * WINDOW_X * 0.01;
+            let center_y: f32 = slide_image.position[1] * WINDOW_Y * 0.01;
+            let scale: f32 =  (WINDOW_Y * slide_image.scale * 0.01) / (image.height() as f32);
             let color: graphics::Color = graphics::Color::new(
                 slide_image.scale_color[0],
                 slide_image.scale_color[1],
@@ -215,7 +217,8 @@ impl ggez::event::EventHandler for State {
                 */
             }
 
-            draw_rotated_image(ctx, image, -1.0 * rad_to_deg(slide_image.rotation), x, y, scale, color);
+            // draw_rotated_image(ctx, image, -1.0 * rad_to_deg(slide_image.rotation), center_x, center_y, scale, color);
+            draw_rotated_image_along_center(ctx, image, rad_to_deg(slide_image.rotation), center_x, center_y, scale, color);
             /*
             ggez::graphics::draw(ctx, image,
                                  drawparams
@@ -687,6 +690,49 @@ fn draw_rotated_image(ctx: &mut Context, image: &graphics::Image, angle_degree: 
                    // , )?;
     // center_dot
     debug_draw_circle(ctx, rotate_about_absolute, 5.0, graphics::Color::new(1.0, 0.0, 0.0, 1.0));
+}
+
+fn draw_rotated_image_along_center(ctx: &mut Context, image: &graphics::Image, angle_degree: f32, x_center: f32, y_center: f32, scale: f32, color: graphics::Color)
+{
+    /*
+    let rotate_about_relative = mint::Point2 {
+        x: image.width() as f32 * scale * fraction_from_x,
+        y: image.height() as f32 * scale * fraction_from_y
+    };
+
+    let rotate_about_absolute = mint::Point2 {
+        x: x_center + rotate_about_relative.x,
+        y: y_center + rotate_about_relative.y
+    };
+
+
+    let d_width = image.width() as f32 * 1.0 * scale;
+    let d_height = image.height() as f32 * 1.0 * scale;
+
+    let cursor_pos_minus_width: mint::Point2<f32> = mint::Point2 {
+        x: rotate_about_absolute.x - (deg_to_rad(angle_degree).cos() * d_width * fraction_from_x),
+        y: rotate_about_absolute.y - (deg_to_rad(angle_degree).sin() * d_width * fraction_from_x)
+    };
+
+    let cursor_pos_minus_width_and_height: mint::Point2<f32> = mint::Point2 {
+        x: cursor_pos_minus_width.x - (deg_to_rad(angle_degree + 90.0).cos() * d_height * fraction_from_y),
+        y: cursor_pos_minus_width.y - (deg_to_rad(angle_degree + 90.0).sin() * d_height * fraction_from_y)
+    };
+    */
+
+    let center = mint::Point2 {x: x_center, y: y_center};
+    let top_left = move_point(
+        move_point(center, image.width() as f32 * 0.5 * scale, 180.0 - angle_degree),
+        image.height() as f32 * 0.5 * scale,
+        -1.0 * (angle_degree + 90.0)
+    );
+    debug_draw_circle(ctx, top_left, 5.0, graphics::Color::new(0.0, 1.0, 0.0, 1.0));
+    graphics::draw(
+        ctx, image,
+        graphics::DrawParam::new().rotation(deg_to_rad(-1.0 * angle_degree)).dest(top_left).scale(mint::Vector2{x: scale, y: scale}).color(color)
+    );
+    // center_dot
+    debug_draw_circle(ctx, center, 5.0, graphics::Color::new(1.0, 0.0, 0.0, 1.0));
 }
 
 fn move_point(start_position: mint::Point2<f32>, distance: f32, angle_degree: f32) -> mint::Point2<f32>

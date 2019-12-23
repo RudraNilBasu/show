@@ -69,6 +69,18 @@ function StartDND()
   let g:gitgutter_enabled = 0
   set nonumber
   set norelativenumber
+  set guioptions -=m
+  set guioptions -=T
+endfunction
+
+function TurnOffMenuBars()
+  set guioptions -=m
+  set guioptions -=T
+endfunction
+
+function TurnOnMenuBars()
+  set guioptions +=m
+  set guioptions +=T
 endfunction
 
 call StartDND()
@@ -91,3 +103,5 @@ nnoremap <c-b> :buffer *
 nnoremap gb :ls<CR>:b
 nnoremap gsb :ls<CR>:sb
 nnoremap gvb :ls<CR>:vertical sb
+
+

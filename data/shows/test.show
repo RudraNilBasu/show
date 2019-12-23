@@ -44,7 +44,7 @@ This text is tiny
 : slide Section_I no
 : use_slide Tiny
 : text_color 0 1 0.93 0.25
-: image game_1 pos 30 10 scale 50 scale_color .5 .5 .5 .9 crop 10 10 0 0 rotation 10
+: image game_1 pos 50 50 scale 50 scale_color .5 .5 .5 .9 crop 10 10 0 0 rotation 10
 : right_margin 0.04
 : y .15
 : size 7
@@ -71,15 +71,20 @@ July 10, 2019
 # ----------------------------------------
 
 : slide
-: var xscale 55
+# TODO: this should not be dependent on aspect ratio, it was 55 previously
+# It is 100 on full screen
+: var xscale 100
 : var rot1 10
 : var rot2 -10
 : var red .0
 : var blue .0
 : var bwidth 15
-: var posx 0
+: var posx 50
+: var posy 50
+: var m 0+$posx
+: var n 1/0+$posx
 : var alpha $red+$blue
-: image death-stranding scale $xscale rotation $rot1+$rot2 border_width $bwidth border_color $red 0 $blue 1 pos $posx $alpha
+: image death-stranding scale $xscale rotation $rot1*1+$rot2 border_width $bwidth border_color $red 0 $blue 1 pos $posx $posy
 : rect_screen_coords 55 55 115.1111 95 border_width 2 border_color 1 1 1 1 color 0 .5 .4 1
 
 # ----------------------------------------
@@ -87,8 +92,9 @@ July 10, 2019
 : slide
 : background .05 .05 .05 1
 : background .5 .05 .05 1
-: image the-witness pos 20 20 scale 10
-: image the-witness pos 60 60 scale 10 rotation 0 border_width 10 border_color .7 .7 .7 .1
+: image the-witness pos 30 30 scale 30 rotation 30
+: image the-witness pos 60 60 scale 10 rotation 10 border_width 10 border_color .7 .7 .7 .1
+# image world100 50 50 100 -> 100 => height of the screen, 50 50 => center
 
 
 # ----------------------------------------
@@ -96,7 +102,7 @@ July 10, 2019
 : slide
 : use_slide Section_I
 : background .05 .05 .05 1
-: image the-witness pos 0 0 scale 50
+: image the-witness pos 50 50 scale 100
 
 
 # ----------------------------------------
@@ -104,23 +110,23 @@ July 10, 2019
 
 : slide
 : background .05 .05 .05 1
-: image the-witness pos 12 8 scale 15
-: image game_1 pos 53 8 scale 35
-: image the-witness pos 12 55 scale 15
-: image game_1 pos 53 55 scale 35
+: image the-witness pos 30 30 scale 35
+: image game_1 pos 70 30 scale 35
+: image the-witness pos 30 70 scale 35
+: image game_1 pos 70 70 scale 35
 
 
 # ----------------------------------------
 
 
 : slide
-: image game_1 pos 0 0 scale 100 scale_color 1 1 1 1
+: image game_1 pos 50 50 scale 100 scale_color 1 1 1 1
 
 
 # ----------------------------------------
 
 : slide
-: image game_1 pos 0 0 scale 100 scale_color 1 1 1 .2
+: image game_1 pos 50 50 scale 100 scale_color 1 1 1 .2
 : y .1
 One at a Time
 

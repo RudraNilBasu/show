@@ -1,5 +1,6 @@
-colorscheme desert
-set guifont=Consolas:h14
+" colorscheme desert
+colorscheme witness
+set guifont=Consolas:h11
 
 :map <F7> :tabp<CR>
 :map <F8> :tabn<CR>
@@ -23,7 +24,6 @@ set hlsearch  " highlight matches
 " turn off search highlight \<space> to turn off highlight
 nnoremap <leader><space> :nohlsearch<CR>
 
-
 map <F5> :%s///gn <CR>
 map <F6> :%s/word/replace/g
 map <C-a> <esc>ggVG<CR>
@@ -35,6 +35,10 @@ inoremap <c-v> <esc>viw
 inoremap <c-space> <esc>viw
 map <F10> :FZF<CR>
 map <F9> :Ag<CR>
+
+" Splitting
+map <C-\> <esc>:vsplit<CR>
+map <C-_> <esc>:split<CR>
 
 function SetTabValue(value)
     let cm1 = 'set shiftwidth=' . a:value
@@ -65,6 +69,8 @@ function StartDND()
   let g:gitgutter_enabled = 0
   set nonumber
   set norelativenumber
+  set guioptions -=m
+  set guioptions -=T
 endfunction
 
 call StartDND()
@@ -74,9 +80,18 @@ call pathogen#infect()
 " Add spaces after comment delimiters by default
 let g:NERDSpaceDelims = 1
 
+set path=w:\show\src,**
+" set path=.,w:\show\src,,**
 set completeopt-=menu
+set wildignore=*.swp,*.*~
+map <F10> :find 
+
+" args code\*.cpp code\*.h
 
 " https://vi.stackexchange.com/a/9161
 nnoremap <c-b> :buffer *
 nnoremap gb :ls<CR>:b
+nnoremap gsb :ls<CR>:sb
+nnoremap gvb :ls<CR>:vertical sb
+
 

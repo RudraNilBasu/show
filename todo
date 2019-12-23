@@ -1,4 +1,28 @@
+rotate around center messes up the border
+random crashes on hotloading
+rectangle
+put application specific images in a separate dir
+image full_screen doesn't remain the same across all screen resolutions
+aspect ratio
+
+freetype255 stb_truetype stb library
+
+rotation: along center: Probably write a custom rotate for that
+cropping the image
 Hotload when the actual image file changes
+conf from file
+proper borders
+
+PUT THE CURRENT SLIDESHOW IN THE CONTEXT, BRO
+
+BUG: Failed to load image: should not crash on that slide, just don't render that image
+
+[rust specific] lifetimes
+[rust specific] borrow / ownership
+[rust specific] rant
+
+CRASH: random crashes ex: when using via RenderDoc
+CRASH: when running via cargo run --release
 BUG WITH use_slide: Since it gets copied, previous slide_texts gets erased
 Crashes sometimes on hotloading intermittently
 Bug: line_factor in between texts works for one after (since we calculate later probably?)
@@ -25,7 +49,6 @@ Image: Catalog to hotload images if they change
 Load fonts
 Default Fullscreen and good fonts
 Parsing:
-    - Comments
     - junk at end of line
 
 Bug: Windowed mode doesn't move back to the previous config
