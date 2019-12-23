@@ -11,6 +11,7 @@ use std::fs;
 use std::cmp;
 use std::env;
 use std::path;
+use std::num;
 
 mod draw;
 
@@ -125,6 +126,8 @@ impl ggez::event::EventHandler for State {
 
 
         for slide_image in &current_slide.images {
+            // @Speed: we re-lookup the asset name every time, and then do the
+            // catalog lookup, we could just store the pointer
             let image_name = &slide_image.image_name;
             let image = &self.asset_name_to_image[image_name];
 
@@ -150,6 +153,33 @@ impl ggez::event::EventHandler for State {
                 // let x2 = x + border_width + (image.width() as f32 * scale);
                 // let y2 = y - border_width;
 
+                let image_width = image.width() as f32 / slide_image.scale;
+                let image_height = image.height() as f32 / slide_image.scale;
+
+                // NOTE: sqrt
+                let diagonal_length = (((image_width * image_width) + (image_height * image_height)) as f64).sqrt();
+                let angle_in_degree = rad_to_deg(slide_image.rotation);
+
+                let unrotated_start_point = mint::Point2 {x: x, y: y};
+                let center_point = move_point(unrotated_start_point, diagonal_length as f32 / 2.0, 45.0 - angle_in_degree);
+
+                // let _p3 = mint::Point2 {x: x, y: y}; // WRONG
+                println!("angle_in_degree: {}", angle_in_degree);
+                let __p3 = move_point(center_point, diagonal_length as f32 / 2.0, -1.0 * (45.0 + 90.0));
+                let _p3 = move_point(center_point, diagonal_length as f32 / 2.0, -1.0 * (45.0 + 90.0 + angle_in_degree));
+                let _p0 = move_point(_p3, image_height, 90.0 - angle_in_degree);
+                let _p1 = move_point(_p0, image_width, -1.0 * angle_in_degree);
+                let _p2 = move_point(_p3, image_width, -1.0 *  angle_in_degree);
+
+                debug_draw_circle(ctx, __p3, 10.0, graphics::Color::new(0.0, 0.0, 0.0, 0.5));
+                debug_draw_circle(ctx, _p3, 10.0, graphics::Color::new(0.0, 0.0, 0.0, 1.0));
+                debug_draw_circle(ctx, center_point, 10.0, graphics::Color::new(0.0, 0.0, 0.0, 1.0));
+
+                draw_line_normal(ctx, _p3, _p0, border_width, border_color);
+                draw_line_normal(ctx, _p0, _p1, border_width, border_color);
+                draw_line_normal(ctx, _p1, _p2, border_width, border_color);
+                draw_line_normal(ctx, _p2, _p3, border_width, border_color);
+
                 let p0 = mint::Point2 {x: x, y: y + (image.height() as f32 * scale)};
                 let p1 = mint::Point2 {x: x + (image.width() as f32 * scale), y: y + (image.height() as f32 * scale)};
                 let p2 = mint::Point2 {x: x + (image.width() as f32 * scale), y: y };
@@ -167,10 +197,10 @@ impl ggez::event::EventHandler for State {
                 let xx = (x2 * angle.cos()) - (y2 * angle.sin());
                 let yy = (x2 * angle.sin()) + (y2 * angle.cos());
                 */
-                draw_line(ctx, p2, p3, p3, border_rotation, border_width, border_color);
-                draw_line(ctx, p3, p0, p3, border_rotation, border_width, border_color);
-                draw_line(ctx, p0, p1, p3, border_rotation, border_width, border_color);
-                draw_line(ctx, p1, p2, p3, border_rotation, border_width, border_color);
+                // draw_line(ctx, p2, p3, p3, border_rotation, border_width, border_color);
+                // draw_line(ctx, p3, p0, p3, border_rotation, border_width, border_color);
+                // draw_line(ctx, p0, p1, p3, border_rotation, border_width, border_color);
+                // draw_line(ctx, p1, p2, p3, border_rotation, border_width, border_color);
                 // end image_border
                 /*
                    if slide_image.border_width
@@ -185,6 +215,8 @@ impl ggez::event::EventHandler for State {
                 */
             }
 
+            draw_rotated_image(ctx, image, -1.0 * rad_to_deg(slide_image.rotation), x, y, scale, color);
+            /*
             ggez::graphics::draw(ctx, image,
                                  drawparams
                                  .dest(cgmath::Point2::new(x, y))
@@ -192,6 +224,7 @@ impl ggez::event::EventHandler for State {
                                  .scale(mint::Vector2{x: scale, y: scale})
                                  .color(color)
                                  , )?;
+            */
         }
 
         for slide_text in &current_slide.texts {
@@ -271,7 +304,9 @@ impl ggez::event::EventHandler for State {
             let diff = self.last_load_time.duration_since(modified_time);
             if !diff.is_ok()
             {
+                logprint("hotload", 0, &format!("Start..."));
                 self.slideshow = init_slideshow();
+                logprint("hotload", 0, &format!("Done."));
                 self.slide_index = clamp_usize(self.slide_index, 0, self.slideshow.slides.len());
                 self.last_load_time = modified_time;
             }
@@ -520,6 +555,15 @@ fn draw_rotated_line(ctx: &mut Context, start: mint::Point2<f32>, dest: mint::Po
     graphics::draw(ctx, &line, graphics::DrawParam::new());
 }
 
+fn draw_line_normal(ctx: &mut Context, from: mint::Point2<f32>, to: mint::Point2<f32>, width: f32, color: [f32; 4])
+{
+    let line = draw::load_line_v2(ctx,
+                                  from,
+                                  to,
+                                  width, color);
+    graphics::draw(ctx, &line, graphics::DrawParam::new());
+}
+
 fn draw_line(ctx: &mut Context, from: mint::Point2<f32>, to: mint::Point2<f32>, rotate_about: mint::Point2<f32>, border_rotation: f32, border_width: f32, border_color: [f32; 4])
 {
     let line = draw::load_line_v2(ctx,
@@ -584,4 +628,72 @@ fn deg_to_rad(num: f32) -> f32
 fn rad_to_deg(num: f32) -> f32
 {
     return num * 57.2958;
+}
+
+fn draw_rotated_image(ctx: &mut Context, image: &graphics::Image, angle_degree: f32, x_top_left: f32, y_top_left: f32, scale: f32, color: graphics::Color)
+{
+    // configs
+    // rotate around center
+    let fraction_from_x = 0.5;
+    let fraction_from_y = 0.5;
+
+    // let x = WINDOW_X / 4.0;
+    // let y = WINDOW_Y / 4.0;
+    // let width = 180.0;
+
+    let rotate_about_relative = mint::Point2 {
+        x: image.width() as f32 * scale * fraction_from_x,
+        y: image.height() as f32 * scale * fraction_from_y
+    };
+
+    let rotate_about_absolute = mint::Point2 {
+        x: x_top_left + rotate_about_relative.x,
+        y: y_top_left + rotate_about_relative.y
+    };
+
+    // let rect = graphics::Rect::new((-1.0 * rotate_about_relative.x), (-1.0 * rotate_about_relative.y), width, width);
+    // let drawmode = graphics::DrawMode::Fill(graphics::FillOptions::default());
+    // let mesh = graphics::MeshBuilder::new().rectangle(drawmode, rect, color).build(ctx).unwrap();
+
+    // let diff_top_left_rotated = mint::Point2{x: rotate_about_absolute.x, y: rotate_about_absolute.y};
+    // graphics::draw(
+        // ctx, &mesh,
+        // graphics::DrawParam::new().rotation(deg_to_rad(angle)).dest(diff_top_left_rotated)
+    // );
+
+    let d_width = image.width() as f32 * 1.0 * scale;
+    let d_height = image.height() as f32 * 1.0 * scale;
+
+    let cursor_pos_minus_width: mint::Point2<f32> = mint::Point2 {
+        x: rotate_about_absolute.x - (deg_to_rad(angle_degree).cos() * d_width * fraction_from_x),
+        y: rotate_about_absolute.y - (deg_to_rad(angle_degree).sin() * d_width * fraction_from_x)
+    };
+
+    let cursor_pos_minus_width_and_height: mint::Point2<f32> = mint::Point2 {
+        x: cursor_pos_minus_width.x - (deg_to_rad(angle_degree + 90.0).cos() * d_height * fraction_from_y),
+        y: cursor_pos_minus_width.y - (deg_to_rad(angle_degree + 90.0).sin() * d_height * fraction_from_y)
+    };
+
+    graphics::draw(
+        ctx, image,
+        graphics::DrawParam::new().rotation(deg_to_rad(angle_degree)).dest(cursor_pos_minus_width_and_height).scale(mint::Vector2{x: scale, y: scale}).color(color)
+    );
+    // graphics::draw(ctx, image,
+                   // graphics::DrawParam::new()
+                   // .dest(cgmath::Point2::new(x, y))
+                   // .rotation(deg_to_rad(angle))
+                   // .scale(mint::Vector2{x: scale, y: scale})
+                   // .color(color)
+                   // , )?;
+    // center_dot
+    debug_draw_circle(ctx, rotate_about_absolute, 5.0, graphics::Color::new(1.0, 0.0, 0.0, 1.0));
+}
+
+fn move_point(start_position: mint::Point2<f32>, distance: f32, angle_degree: f32) -> mint::Point2<f32>
+{
+    let moved_point: mint::Point2<f32> = mint::Point2 {
+        x: start_position.x + (deg_to_rad(angle_degree).cos() * distance),
+        y: start_position.y + (deg_to_rad(angle_degree).sin() * distance)
+    };
+    return moved_point;
 }

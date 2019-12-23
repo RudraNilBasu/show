@@ -133,6 +133,7 @@ fn draw_rotated_arrow_cursor(ctx: &mut Context, arrow_image: graphics::Image)
         let d_width = arrow_image.width() as f32 * 1.0;
         let d_height = arrow_image.height() as f32 * 1.0;
 
+        // TODO: multiply by fraction_from_x and fraction_from_y
         let cursor_pos_minus_width: mint::Point2<f32> = mint::Point2 { x: rotate_about_absolute.x - (deg_to_rad(angle).cos() * d_width), y: rotate_about_absolute.y - (deg_to_rad(angle).sin() * d_width) };
         let cursor_pos_minus_width_and_height: mint::Point2<f32> = mint::Point2 { x: cursor_pos_minus_width.x - (deg_to_rad(angle + 90.0).cos() * d_height * 0.5), y: cursor_pos_minus_width.y - (deg_to_rad(angle + 90.0).sin() * d_height * 0.5) };
 
