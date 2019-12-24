@@ -22,11 +22,13 @@ struct SlideText
     line_spacing_factor: f32,
 }
 
+// NOTE: rectangle is just a SlideImage with no image_name
 #[derive(Clone)]
 struct SlideImage
 {
     image_name: String,
     position: [f32; 2], // TODO: maybe Use mint::Vector2 { x: 1.0, y: 1.0 }
+    other_pos: mint::Point2<f32>, // other_pos: width and height of rectangle
     scale_color: [f32; 4],
     scale: f32,
     border_color: [f32; 4],
@@ -92,6 +94,7 @@ impl Default for SlideImage {
         SlideImage {
             image_name: "".to_string(),
             position: [0.0, 0.0],
+            other_pos: mint::Point2 {x: 0.0, y: 0.0},
             scale_color: [1.0, 1.0, 1.0, 1.0],
             scale: 100.0,
             border_color: [0.0, 0.0, 0.0, 0.0],
@@ -425,6 +428,13 @@ fn load_slideshow_from_file(full_path: String, slide_show: &mut SlideShow) -> st
 
                         current_text_state.y_coordinate = cmd_list[2].parse().unwrap();
                     },
+                    "rect_screen_coords" => {
+                        if !check_text_property(&vec_slides, &defining_style_name, line_number) { continue; }
+
+                        let mut slide_image = parse_image_properties(slide_show, cmd_list.clone());
+
+                        vec_slides[slide_index - 1].images.push(slide_image);
+                    },
                     "image" => {
                         if !check_text_property(&vec_slides, &defining_style_name, line_number) { continue; }
 
@@ -756,9 +766,10 @@ fn parse_image_properties(show: &mut SlideShow, mut command_list: Vec<String>) -
 
     // TODO: Removing : image <image_name>
     // handle errors
-    command_list.remove(0);
-    command_list.remove(0);
-    command_list.remove(0);
+    command_list.remove(0); // remove ":"
+    let slide_type = command_list[0].clone();
+    command_list.remove(0); // remove "image" or "rect_screen_coords"
+    if slide_type == "image" { command_list.remove(0); } // remove image name if image
 
     while(command_list.len() > 0)
     {
@@ -770,7 +781,7 @@ fn parse_image_properties(show: &mut SlideShow, mut command_list: Vec<String>) -
                 // x coordinate
                 if command_list.len() == 0
                 {
-                    logprint("load_slideshow", 1, &format!("image: x_coordinate not provided"));
+                    logprint("load_slideshow", 1, &format!("image: pos: x_coordinate not provided"));
                 }
 
                 let mut result = string_to_float(show, command_list[0].clone());
@@ -795,6 +806,36 @@ fn parse_image_properties(show: &mut SlideShow, mut command_list: Vec<String>) -
                 let y_coordinate : f32 = result.unwrap();
                 command_list.remove(0);
                 slide_image.position = [x_coordinate, y_coordinate];
+            },
+            "other_pos" => {
+                // x coordinate
+                if command_list.len() == 0
+                {
+                    logprint("load_slideshow", 1, &format!("image: other_pos: x_coordinate not provided"));
+                }
+
+                let mut result = string_to_float(show, command_list[0].clone());
+                if !result.is_ok()
+                {
+                    logprint("image_parse", 1, &format!("X coord not invalid"));
+                    continue;
+                }
+                let other_pos_x : f32 = result.unwrap();
+                command_list.remove(0);
+
+                // y coordinate
+                if command_list.len() == 0
+                {
+                    logprint("load_slideshow", 1, &format!("image: other_pos_y not provided"));
+                }
+                result = string_to_float(show, command_list[0].clone());
+                if !result.is_ok()
+                {
+                    continue;
+                }
+                let other_pos_y : f32 = result.unwrap();
+                command_list.remove(0);
+                slide_image.other_pos = mint::Point2 {x: other_pos_x, y: other_pos_y};
             },
             "scale" => {
                 if command_list.len() == 0

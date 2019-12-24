@@ -120,23 +120,40 @@ impl ggez::event::EventHandler for State {
         // TODO: Use this for text rendering:
         // https://github.com/ggez/ggez/blob/master/examples/text.rs
 
-        // TODO: Should we draw 4 lines with border_width instead?
-        // let rect = draw::load_rectangle(ctx);
-        // graphics::draw(ctx, &rect, graphics::DrawParam::new());
-
-
         for slide_image in &current_slide.images {
             // @Speed: we re-lookup the asset name every time, and then do the
             // catalog lookup, we could just store the pointer
             let image_name = &slide_image.image_name;
-            let image = &self.asset_name_to_image[image_name];
+
+            // TODO: @Speed: We are loading the arrow everytime we don't need
+            // anything
+            let dummy_image = graphics::Image::new(ctx, "/arrow_resize_3.png".to_string()).unwrap();
+            let mut image : &graphics::Image = &dummy_image;
+            if self.asset_name_to_image.contains_key(image_name)
+            {
+                image = &self.asset_name_to_image[image_name];
+            }
+
+            let mut image_width_actual = 0.0;
+            let mut image_height_actual = 0.0;
+            if image_name.is_empty()
+            {
+                // rect_screen_coords
+                image_width_actual = slide_image.other_pos.x;
+                image_height_actual = slide_image.other_pos.y;
+            }
+            else
+            {
+                image_width_actual = image.width() as f32;
+                image_height_actual = image.height() as f32;
+            }
 
             let drawparams = graphics::DrawParam::new();
             let x: f32 = slide_image.position[0] * WINDOW_X * 0.01;
             let y: f32 = slide_image.position[1] * WINDOW_Y * 0.01;
             let center_x: f32 = slide_image.position[0] * WINDOW_X * 0.01;
             let center_y: f32 = slide_image.position[1] * WINDOW_Y * 0.01;
-            let scale: f32 =  (WINDOW_Y * slide_image.scale * 0.01) / (image.height() as f32);
+            let scale: f32 =  (WINDOW_Y * slide_image.scale * 0.01) / image_height_actual;
             let color: graphics::Color = graphics::Color::new(
                 slide_image.scale_color[0],
                 slide_image.scale_color[1],
@@ -154,8 +171,20 @@ impl ggez::event::EventHandler for State {
                 // let x2 = x + border_width + (image.width() as f32 * scale);
                 // let y2 = y - border_width;
 
-                let image_width = image.width() as f32 * scale;
-                let image_height = image.height() as f32 * scale;
+                let image_width;
+                let image_height;
+                if image_name.is_empty()
+                {
+                    // rect
+                    image_width = image_width_actual * 0.01 * WINDOW_X;
+                    image_height = image_height_actual * 0.01 * WINDOW_Y;
+                }
+                else
+                {
+                    // image
+                    image_width = image_width_actual * scale;
+                    image_height = image_height_actual * scale;
+                }
 
                 let angle_in_degree = rad_to_deg(slide_image.rotation);
 
@@ -172,8 +201,8 @@ impl ggez::event::EventHandler for State {
                 // |        |
                 // P0------P1
                 let p3 = move_point(
-                    move_point(center_point, image.width() as f32 * 0.5 * scale, 180.0 - angle_in_degree),
-                    image.height() as f32 * 0.5 * scale,
+                    move_point(center_point, image_width * 0.5, 180.0 - angle_in_degree),
+                    image_height * 0.5,
                     -1.0 * (angle_in_degree + 90.0)
                 );
                 let p0 = move_point(p3, image_height, 90.0 - angle_in_degree);
@@ -184,20 +213,16 @@ impl ggez::event::EventHandler for State {
                 draw_line_normal(ctx, p0, p1, border_width, border_color);
                 draw_line_normal(ctx, p1, p2, border_width, border_color);
                 draw_line_normal(ctx, p2, p3, border_width, border_color);
-                /*
-                   if slide_image.border_width
-                   {
-                   let border_width = 10.0;
-                   let border_height = 10.0;
-                // TODO: Should we draw 4 lines with border_width instead?
-                let rect = draw::load_rectangle(ctx, x - border_width, y - border_height, (image.width() as f32 * scale + (2.0 * border_width)), (image.height() as f32 * scale + (2.0 * border_height)), 1.0, 1.0, 1.0, 1.0);
-                // graphics::draw(ctx, &rect, graphics::DrawParam::new().rotation(slide_image.rotation * -1.0));
-                graphics::draw(ctx, &rect, graphics::DrawParam::new());
-                }
-                */
             }
 
-            draw_rotated_image_along_center(ctx, image, rad_to_deg(slide_image.rotation), center_x, center_y, scale, color);
+            if image_name.is_empty()
+            {
+                draw_rotated_rect_along_center(ctx, image_width_actual, image_height_actual, rad_to_deg(slide_image.rotation), center_x, center_y, scale, color);
+            }
+            else
+            {
+                draw_rotated_image_along_center(ctx, image, rad_to_deg(slide_image.rotation), center_x, center_y, scale, color);
+            }
         }
 
         for slide_text in &current_slide.texts {
@@ -671,13 +696,25 @@ fn draw_rotated_image_along_center(ctx: &mut Context, image: &graphics::Image, a
         -1.0 * (angle_degree + 90.0)
     );
 
-    // debug_draw_circle(ctx, top_left, 5.0, graphics::Color::new(0.0, 1.0, 0.0, 1.0));
     graphics::draw(
         ctx, image,
         graphics::DrawParam::new().rotation(deg_to_rad(-1.0 * angle_degree)).dest(top_left).scale(mint::Vector2{x: scale, y: scale}).color(color)
     );
     // center_dot
     // debug_draw_circle(ctx, center, 5.0, graphics::Color::new(1.0, 0.0, 0.0, 1.0));
+}
+
+fn draw_rotated_rect_along_center(ctx: &mut Context, width: f32, height: f32, angle_degree: f32, x_center: f32, y_center: f32, scale: f32, color: graphics::Color)
+{
+    let center = mint::Point2 {x: x_center, y: y_center};
+    let top_left = move_point(
+        move_point(center, width * 0.01 * WINDOW_X * 0.5, 180.0 - angle_degree),
+        height * 0.01 * WINDOW_Y * 0.5,
+        -1.0 * (angle_degree + 90.0)
+    );
+
+    let rect = draw::load_rectangle(ctx, top_left.x, top_left.y, width * 0.01 * WINDOW_X, height * 0.01 * WINDOW_Y, color.r, color.g, color.b, color.a);
+    graphics::draw(ctx, &rect, graphics::DrawParam::new().rotation(deg_to_rad(-1.0 * angle_degree)).dest(top_left));
 }
 
 fn move_point(start_position: mint::Point2<f32>, distance: f32, angle_degree: f32) -> mint::Point2<f32>

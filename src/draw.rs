@@ -3,7 +3,8 @@ use ggez::*;
 
 pub fn load_rectangle(ctx: &mut Context, x: f32, y: f32, w: f32, h: f32, r: f32, g: f32, b: f32, a: f32) -> ggez::graphics::Mesh
 {
-    let mut rect = ggez::graphics::Rect {x: x, y: y, w: w, h: h};
+    // let mut rect = ggez::graphics::Rect {x: x, y: y, w: w, h: h};
+    let mut rect = ggez::graphics::Rect {x: 0.0, y: 0.0, w: w, h: h};
     // rect.rotate(-1.0);
     let color = graphics::Color::new(r, g, b, a);
     let draw_mode :graphics::DrawMode = graphics::DrawMode::Fill(graphics::FillOptions::default());
