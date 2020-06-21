@@ -296,22 +296,28 @@ impl ggez::event::EventHandler for State {
         graphics::present(ctx)?;
         timer::yield_now();
 
-        let metadata = fs::metadata(SHOW_PATH)?;
-        if let Ok(modified_time) = metadata.modified()
+        let metadata_result = fs::metadata(SHOW_PATH);
+        if metadata_result.is_err()
         {
-            let diff = self.last_load_time.duration_since(modified_time);
-            if !diff.is_ok()
-            {
-                logprint("hotload", 0, &format!("Start..."));
-                self.slideshow = init_slideshow();
-                logprint("hotload", 0, &format!("Done."));
-                self.slide_index = clamp_usize(self.slide_index, 0, self.slideshow.slides.len());
-                self.last_load_time = modified_time;
-            }
+            logprint("hotload", 0, &format!("ERROR: {:?}", metadata_result));
         }
         else
         {
-            logprint("draw", 1, &format!("last_modified_time: Not supported on this platform"));
+            let metadata = metadata_result.unwrap();
+            if let Ok(modified_time) = metadata.modified()
+            {
+                let diff = self.last_load_time.duration_since(modified_time);
+                if !diff.is_ok()
+                {
+                    self.slideshow = init_slideshow();
+                    self.slide_index = clamp_usize(self.slide_index, 0, self.slideshow.slides.len());
+                    self.last_load_time = modified_time;
+                }
+            }
+            else
+            {
+                logprint("draw", 1, &format!("last_modified_time: Not supported on this platform"));
+            }
         }
         Ok(())
     }
