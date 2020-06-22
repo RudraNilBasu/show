@@ -108,216 +108,228 @@ impl ggez::event::EventHandler for State {
             }
         }
 
-        self.slide_index = clamp_usize(self.slide_index, 0, visible_slides.len() - 1);
-        assert!((0..visible_slides.len()).contains(&self.slide_index));
-        // assert!((0..self.slideshow.slides.len()).contains(&self.slide_index));
-        let current_slide = &visible_slides[self.slide_index];
+        if visible_slides.len() != 0
+        {
+            // [hotload] [ERROR] slide_index: 0 | visible_slides.len(): 0
+            // thread 'main' panicked at 'attempt to subtract with overflow', src/main.rs:116:61
+            // note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+            // Rudra Basu:show rudra$
+            // NOTE: This is throwing: 'attempt to subtract with overflow' on last slide?
+            self.slide_index = clamp_usize(self.slide_index, 0, visible_slides.len() - 1);
+            assert!((0..visible_slides.len()).contains(&self.slide_index));
+            // assert!((0..self.slideshow.slides.len()).contains(&self.slide_index));
+            let current_slide = &visible_slides[self.slide_index];
 
-        ggez::graphics::clear(ctx, [current_slide.background_color[0],
-                              current_slide.background_color[1], current_slide.background_color[2],
-                              current_slide.background_color[3]].into());
+            ggez::graphics::clear(ctx, [current_slide.background_color[0],
+                                  current_slide.background_color[1], current_slide.background_color[2],
+                                  current_slide.background_color[3]].into());
 
-        // TODO: Use this for text rendering:
-        // https://github.com/ggez/ggez/blob/master/examples/text.rs
+            // TODO: Use this for text rendering:
+            // https://github.com/ggez/ggez/blob/master/examples/text.rs
 
-        for slide_image in &current_slide.images {
-            // @Speed: we re-lookup the asset name every time, and then do the
-            // catalog lookup, we could just store the pointer
-            let image_name = &slide_image.image_name;
+            for slide_image in &current_slide.images {
+                // @Speed: we re-lookup the asset name every time, and then do the
+                // catalog lookup, we could just store the pointer
+                let image_name = &slide_image.image_name;
 
-            // TODO: @Speed: We are loading the arrow everytime we don't need
-            // anything
-            let dummy_image = graphics::Image::new(ctx, "/arrow_resize_3.png".to_string()).unwrap();
-            let mut image : &graphics::Image = &dummy_image;
-            if self.asset_name_to_image.contains_key(image_name)
-            {
-                image = &self.asset_name_to_image[image_name];
-            }
+                // TODO: @Speed: We are loading the arrow everytime we don't need
+                // anything
+                let dummy_image = graphics::Image::new(ctx, "/arrow_resize_3.png".to_string()).unwrap();
+                let mut image : &graphics::Image = &dummy_image;
+                if self.asset_name_to_image.contains_key(image_name)
+                {
+                    image = &self.asset_name_to_image[image_name];
+                }
 
-            let mut image_width_actual = 0.0;
-            let mut image_height_actual = 0.0;
-            if image_name.is_empty()
-            {
-                // rect_screen_coords
-                image_width_actual = slide_image.other_pos.x;
-                image_height_actual = slide_image.other_pos.y;
-            }
-            else
-            {
-                image_width_actual = image.width() as f32;
-                image_height_actual = image.height() as f32;
-            }
-
-            let drawparams = graphics::DrawParam::new();
-            let x: f32 = slide_image.position[0] * WINDOW_X * 0.01;
-            let y: f32 = slide_image.position[1] * WINDOW_Y * 0.01;
-            let center_x: f32 = slide_image.position[0] * WINDOW_X * 0.01;
-            let center_y: f32 = slide_image.position[1] * WINDOW_Y * 0.01;
-            let scale: f32 =  (WINDOW_Y * slide_image.scale * 0.01) / image_height_actual;
-            let color: graphics::Color = graphics::Color::new(
-                slide_image.scale_color[0],
-                slide_image.scale_color[1],
-                slide_image.scale_color[2],
-                slide_image.scale_color[3],
-            );
-
-            if slide_image.border_width != 0.0
-            {
-                let border_width = slide_image.border_width;
-                let border_color = slide_image.border_color;
-                let border_rotation = -1.0 * slide_image.rotation;
-                // let x1 = x - border_width;
-                // let y1 = y - border_width;
-                // let x2 = x + border_width + (image.width() as f32 * scale);
-                // let y2 = y - border_width;
-
-                let image_width;
-                let image_height;
+                let mut image_width_actual = 0.0;
+                let mut image_height_actual = 0.0;
                 if image_name.is_empty()
                 {
-                    // rect
-                    image_width = image_width_actual * 0.01 * WINDOW_X;
-                    image_height = image_height_actual * 0.01 * WINDOW_Y;
+                    // rect_screen_coords
+                    image_width_actual = slide_image.other_pos.x;
+                    image_height_actual = slide_image.other_pos.y;
                 }
                 else
                 {
-                    // image
-                    image_width = image_width_actual * scale;
-                    image_height = image_height_actual * scale;
+                    image_width_actual = image.width() as f32;
+                    image_height_actual = image.height() as f32;
                 }
 
-                let angle_in_degree = rad_to_deg(slide_image.rotation);
+                let drawparams = graphics::DrawParam::new();
+                let x: f32 = slide_image.position[0] * WINDOW_X * 0.01;
+                let y: f32 = slide_image.position[1] * WINDOW_Y * 0.01;
+                let center_x: f32 = slide_image.position[0] * WINDOW_X * 0.01;
+                let center_y: f32 = slide_image.position[1] * WINDOW_Y * 0.01;
+                let scale: f32 =  (WINDOW_Y * slide_image.scale * 0.01) / image_height_actual;
+                let color: graphics::Color = graphics::Color::new(
+                    slide_image.scale_color[0],
+                    slide_image.scale_color[1],
+                    slide_image.scale_color[2],
+                    slide_image.scale_color[3],
+                    );
 
-                let center_point = mint::Point2 {
-                    x: center_x,
-                    y: center_y
-                };
+                if slide_image.border_width != 0.0
+                {
+                    let border_width = slide_image.border_width;
+                    let border_color = slide_image.border_color;
+                    let border_rotation = -1.0 * slide_image.rotation;
+                    // let x1 = x - border_width;
+                    // let y1 = y - border_width;
+                    // let x2 = x + border_width + (image.width() as f32 * scale);
+                    // let y2 = y - border_width;
 
-                //
-                // P3------P2
-                // |        |
-                // |        |
-                // |        |
-                // |        |
-                // P0------P1
-                let p3 = move_point(
-                    move_point(center_point, image_width * 0.5, 180.0 - angle_in_degree),
-                    image_height * 0.5,
-                    -1.0 * (angle_in_degree + 90.0)
-                );
-                let p0 = move_point(p3, image_height, 90.0 - angle_in_degree);
-                let p1 = move_point(p0, image_width, -1.0 * angle_in_degree);
-                let p2 = move_point(p3, image_width, -1.0 *  angle_in_degree);
+                    let image_width;
+                    let image_height;
+                    if image_name.is_empty()
+                    {
+                        // rect
+                        image_width = image_width_actual * 0.01 * WINDOW_X;
+                        image_height = image_height_actual * 0.01 * WINDOW_Y;
+                    }
+                    else
+                    {
+                        // image
+                        image_width = image_width_actual * scale;
+                        image_height = image_height_actual * scale;
+                    }
 
-                draw_line_normal(ctx, p3, p0, border_width, border_color);
-                draw_line_normal(ctx, p0, p1, border_width, border_color);
-                draw_line_normal(ctx, p1, p2, border_width, border_color);
-                draw_line_normal(ctx, p2, p3, border_width, border_color);
+                    let angle_in_degree = rad_to_deg(slide_image.rotation);
+
+                    let center_point = mint::Point2 {
+                        x: center_x,
+                        y: center_y
+                    };
+
+                    //
+                    // P3------P2
+                    // |        |
+                    // |        |
+                    // |        |
+                    // |        |
+                    // P0------P1
+                    let p3 = move_point(
+                        move_point(center_point, image_width * 0.5, 180.0 - angle_in_degree),
+                        image_height * 0.5,
+                        -1.0 * (angle_in_degree + 90.0)
+                        );
+                    let p0 = move_point(p3, image_height, 90.0 - angle_in_degree);
+                    let p1 = move_point(p0, image_width, -1.0 * angle_in_degree);
+                    let p2 = move_point(p3, image_width, -1.0 *  angle_in_degree);
+
+                    draw_line_normal(ctx, p3, p0, border_width, border_color);
+                    draw_line_normal(ctx, p0, p1, border_width, border_color);
+                    draw_line_normal(ctx, p1, p2, border_width, border_color);
+                    draw_line_normal(ctx, p2, p3, border_width, border_color);
+                }
+
+                if image_name.is_empty()
+                {
+                    draw_rotated_rect_along_center(ctx, image_width_actual, image_height_actual, rad_to_deg(slide_image.rotation), center_x, center_y, scale, color);
+                }
+                else
+                {
+                    draw_rotated_image_along_center(ctx, image, rad_to_deg(slide_image.rotation), center_x, center_y, scale, color);
+                }
             }
 
-            if image_name.is_empty()
+            for slide_text in &current_slide.texts {
+                let text = &slide_text.text;
+                let text_color = slide_text.text_color;
+
+                // TODO: Some fonts crash ex: Karmina: otf only ttf is detected
+
+                // TODO: @Speed: Call this for every init_slideshow not for all draw()
+                // and store it as a vec in MainState or something
+                let font = draw::load_font(ctx, &slide_text.font_name);
+
+                let integer_size = (slide_text.font_size as f32 * 0.01 * WINDOW_Y) as i32;
+                let display_text = ggez::graphics::Text::new(
+                    ggez::graphics::TextFragment {
+                        text: text.to_string(),
+                        color: Some(ggez::graphics::Color::new(
+                                text_color[0], text_color[1], text_color[2], text_color[3])
+                                   ),
+                                   // font: Some(ggez::graphics::Font::default()),
+                                   font: Some(font),
+                                   scale: Some(ggez::graphics::Scale::uniform(integer_size as f32)),
+                    }
+                    );
+                // display_text.set_bounds(cgmath::Point2::new(100.0, 100.0), ggez::graphics::Align::Left);
+                // let txt_pos_x = ((WINDOW_X - display_text.width(ctx) as f32) / 2.0) + slide_text.x_coordinate;
+                // let txt_pos_y = ((WINDOW_Y - display_text.height(ctx) as f32) / 2.0) + slide_text.y_coordinate;
+
+                let txt_pos_x : f32;
+                match slide_text.justification
+                {
+                    Justification::CENTER =>
+                    {
+                        txt_pos_x = ((WINDOW_X - display_text.width(ctx) as f32) * 0.5) as f32;
+                    },
+                    Justification::LEFT =>
+                    {
+                        let left_margin = slide_text.left_margin; // TODO: Get this from slide @Hardcoded
+                        txt_pos_x = left_margin * WINDOW_X;
+                    },
+                    Justification::RIGHT =>
+                    {
+                        let right_margin = slide_text.right_margin; // TODO: Get this from slide @Hardcoded
+                        txt_pos_x = (1.0 - right_margin) * WINDOW_X - (display_text.width(ctx) as f32); // get 0.1 from slide
+                    },
+                    _ =>
+                    {
+                        txt_pos_x = 0.0;
+                    },
+                }
+
+                // let display_mode = ctx.sdl_context.video().unwrap().current_display_mode(0).unwrap();
+                // let display_mode = &ctx.filesystem;
+
+                // let txt_pos_y = ((WINDOW_Y * slide_text.y_coordinate) - (display_text.height(ctx) as f32 / 2.0) as f32);
+                let txt_pos_y = (WINDOW_Y * slide_text.y_coordinate);
+
+                ggez::graphics::draw(ctx, &display_text,
+                                     (cgmath::Point2::new(txt_pos_x, txt_pos_y),
+                                     graphics::BLACK),)?;
+            }
+
+            draw_cursor(ctx);
+
+            // draw_rotated_body(ctx);
+            // FPS
+            println!("dt = {}ns", self.dt.subsec_nanos());
+            // println!("{} dt = {}ns", text, self.dt.subsec_nanos());
+            graphics::present(ctx)?;
+            timer::yield_now();
+
+            let metadata_result = fs::metadata(SHOW_PATH);
+            if metadata_result.is_err()
             {
-                draw_rotated_rect_along_center(ctx, image_width_actual, image_height_actual, rad_to_deg(slide_image.rotation), center_x, center_y, scale, color);
+                logprint("hotload", 1, &format!("ERROR: {:?}", metadata_result));
             }
             else
             {
-                draw_rotated_image_along_center(ctx, image, rad_to_deg(slide_image.rotation), center_x, center_y, scale, color);
-            }
-        }
-
-        for slide_text in &current_slide.texts {
-            let text = &slide_text.text;
-            let text_color = slide_text.text_color;
-
-            // TODO: Some fonts crash ex: Karmina: otf only ttf is detected
-
-            // TODO: @Speed: Call this for every init_slideshow not for all draw()
-            // and store it as a vec in MainState or something
-            let font = draw::load_font(ctx, &slide_text.font_name);
-
-            let integer_size = (slide_text.font_size as f32 * 0.01 * WINDOW_Y) as i32;
-            let display_text = ggez::graphics::Text::new(
-                ggez::graphics::TextFragment {
-                    text: text.to_string(),
-                    color: Some(ggez::graphics::Color::new(
-                            text_color[0], text_color[1], text_color[2], text_color[3])
-                               ),
-                               // font: Some(ggez::graphics::Font::default()),
-                               font: Some(font),
-                               scale: Some(ggez::graphics::Scale::uniform(integer_size as f32)),
+                let metadata = metadata_result.unwrap();
+                if let Ok(modified_time) = metadata.modified()
+                {
+                    let diff = self.last_load_time.duration_since(modified_time);
+                    if !diff.is_ok()
+                    {
+                        self.slideshow = init_slideshow();
+                        self.slide_index = clamp_usize(self.slide_index, 0, self.slideshow.slides.len());
+                        self.last_load_time = modified_time;
+                    }
                 }
-                );
-            // display_text.set_bounds(cgmath::Point2::new(100.0, 100.0), ggez::graphics::Align::Left);
-            // let txt_pos_x = ((WINDOW_X - display_text.width(ctx) as f32) / 2.0) + slide_text.x_coordinate;
-            // let txt_pos_y = ((WINDOW_Y - display_text.height(ctx) as f32) / 2.0) + slide_text.y_coordinate;
-
-            let txt_pos_x : f32;
-            match slide_text.justification
-            {
-                Justification::CENTER =>
+                else
                 {
-                    txt_pos_x = ((WINDOW_X - display_text.width(ctx) as f32) * 0.5) as f32;
-                },
-                Justification::LEFT =>
-                {
-                    let left_margin = slide_text.left_margin; // TODO: Get this from slide @Hardcoded
-                    txt_pos_x = left_margin * WINDOW_X;
-                },
-                Justification::RIGHT =>
-                {
-                    let right_margin = slide_text.right_margin; // TODO: Get this from slide @Hardcoded
-                    txt_pos_x = (1.0 - right_margin) * WINDOW_X - (display_text.width(ctx) as f32); // get 0.1 from slide
-                },
-                _ =>
-                {
-                    txt_pos_x = 0.0;
-                },
+                    logprint("draw", 1, &format!("last_modified_time: Not supported on this platform"));
+                }
             }
-
-            // let display_mode = ctx.sdl_context.video().unwrap().current_display_mode(0).unwrap();
-            // let display_mode = &ctx.filesystem;
-
-            // let txt_pos_y = ((WINDOW_Y * slide_text.y_coordinate) - (display_text.height(ctx) as f32 / 2.0) as f32);
-            let txt_pos_y = (WINDOW_Y * slide_text.y_coordinate);
-
-            ggez::graphics::draw(ctx, &display_text,
-                                 (cgmath::Point2::new(txt_pos_x, txt_pos_y),
-                                 graphics::BLACK),)?;
-        }
-
-        draw_cursor(ctx);
-
-        // draw_rotated_body(ctx);
-        /*
-        // FPS
-        println!("dt = {}ns", self.dt.subsec_nanos());
-        // println!("{} dt = {}ns", text, self.dt.subsec_nanos());
-        */
-        graphics::present(ctx)?;
-        timer::yield_now();
-
-        let metadata_result = fs::metadata(SHOW_PATH);
-        if metadata_result.is_err()
-        {
-            logprint("hotload", 0, &format!("ERROR: {:?}", metadata_result));
         }
         else
         {
-            let metadata = metadata_result.unwrap();
-            if let Ok(modified_time) = metadata.modified()
-            {
-                let diff = self.last_load_time.duration_since(modified_time);
-                if !diff.is_ok()
-                {
-                    self.slideshow = init_slideshow();
-                    self.slide_index = clamp_usize(self.slide_index, 0, self.slideshow.slides.len());
-                    self.last_load_time = modified_time;
-                }
-            }
-            else
-            {
-                logprint("draw", 1, &format!("last_modified_time: Not supported on this platform"));
-            }
+            logprint("hotload", 1, &format!("slideshow_len: {}", self.slideshow.slides.len()));
+            self.slideshow = init_slideshow();
+            logprint("hotload", 1, &format!("slideshow_len: {}", self.slideshow.slides.len()));
         }
         Ok(())
     }
@@ -330,25 +342,28 @@ impl ggez::event::EventHandler for State {
         _repeat: bool
     )
     {
-        if _keycode == KeyCode::Left {
-            if self.slide_index > 0 {
-                self.slide_index -= 1;
-            } else {
-                println!("Can't move to prev slide; limit reached");
+        if self.slideshow.slides.len() != 0
+        {
+            if _keycode == KeyCode::Left {
+                if self.slide_index > 0 {
+                    self.slide_index -= 1;
+                } else {
+                    println!("Can't move to prev slide; limit reached");
+                }
             }
-        }
-        if _keycode == KeyCode::Right {
-            if self.slide_index < (self.slideshow.slides.len() - 1) {
-                self.slide_index += 1;
-            } else {
-                println!("Can't move to next slide; limit reached");
+            if _keycode == KeyCode::Right {
+                if self.slide_index < (self.slideshow.slides.len() - 1) {
+                    self.slide_index += 1;
+                } else {
+                    println!("Can't move to next slide; limit reached");
+                }
             }
-        }
-        if _keycode == KeyCode::Home {
-            self.slide_index = 0;
-        }
-        if _keycode == KeyCode::End {
-            self.slide_index = self.slideshow.slides.len();
+            if _keycode == KeyCode::Home {
+                self.slide_index = 0;
+            }
+            if _keycode == KeyCode::End {
+                self.slide_index = self.slideshow.slides.len();
+            }
         }
         if _keycode == KeyCode::F {
             let fullscreen_type = if self.is_fullscreen {
